@@ -15,3 +15,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Dapor — rules for AI agents
+
+- Bahasa UI: Bahasa Malaysia. Code/comments/commits: English.
+- **API keys server-side only** — any ILMU/AI call goes in `src/app/api/*` route handlers, keys in env vars, never `NEXT_PUBLIC_*`.
+- Supabase: use the SSR client pattern (`@supabase/ssr`) — browser client, server client, and middleware session refresh. RLS is the security boundary; never use the service role key in client code.
+- Item names: lowercase + trim before insert. `unit` nullable, stored as-is from receipt.
+- Feature work happens on `feat/*` branches (see README); merge to `main` via PR.
+- DB schema changes: add a new file in `supabase/migrations/`, never edit an applied migration.

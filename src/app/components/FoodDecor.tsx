@@ -81,8 +81,8 @@ const ITEMS: FoodItem[] = [
   { type: "svg", Art: MilkArt, w: 54, h: 63 },
   { type: "img", src: "/food/apple.png", w: 58, h: 74 },
   { type: "img", src: "/food/carrot.png", w: 40, h: 140 },
-  { type: "img", src: "/food/fish.png", w: 96, h: 68 },
-  { type: "img", src: "/food/juice.png", w: 50, h: 59 },
+  { type: "img", src: "/food/fish.png", w: 104, h: 64 },
+  { type: "img", src: "/food/juice.png", w: 32, h: 74 },
 ];
 
 /** Free-space bands around the card (top / bottom / left / right). */

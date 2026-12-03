@@ -3,6 +3,7 @@ import { requireHousehold } from "@/lib/household";
 import { logout } from "@/lib/auth-actions";
 import { deleteItem, updateItemQuantity } from "@/lib/inventory-actions";
 import { CATEGORIES, categorize } from "@/lib/categories";
+import { LogOut } from "lucide-react";
 import AddItemForm from "./components/AddItemForm";
 import AppShell from "./components/AppShell";
 import type { Item } from "@/lib/types";
@@ -168,11 +169,12 @@ export default async function HomePage() {
           </>
         )}
 
-        <form
-          action={logout}
-          className="pt-2 text-center text-[13px] font-medium text-ink-3"
-        >
-          <button type="submit" className="hover:text-ink-2">
+        <form action={logout} className="pt-2">
+          <button
+            type="submit"
+            className="btn-press mx-auto flex h-12 w-full max-w-xs items-center justify-center gap-2 rounded-full bg-danger-soft text-[15px] font-semibold text-danger"
+          >
+            <LogOut size={18} strokeWidth={1.75} aria-hidden />
             Log keluar
           </button>
         </form>

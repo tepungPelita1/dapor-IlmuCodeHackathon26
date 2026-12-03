@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { LogOut } from "lucide-react";
 import { logout } from "@/lib/auth-actions";
 import { createHousehold, joinHousehold } from "@/lib/household-actions";
 import { getHouseholdForUser } from "@/lib/household";
@@ -100,11 +101,12 @@ export default async function OnboardingPage({
           </form>
         </div>
 
-        <form
-          action={logout}
-          className="mt-6 text-center text-[13px] font-medium text-ink-3"
-        >
-          <button type="submit" className="hover:text-ink-2">
+        <form action={logout} className="mt-6">
+          <button
+            type="submit"
+            className="btn-press flex h-12 w-full items-center justify-center gap-2 rounded-full bg-danger-soft text-[15px] font-semibold text-danger"
+          >
+            <LogOut size={18} strokeWidth={1.75} aria-hidden />
             Log keluar
           </button>
         </form>

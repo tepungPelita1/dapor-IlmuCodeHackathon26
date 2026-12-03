@@ -1,0 +1,100 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { requireHousehold } from "@/lib/household";
+import { normalizeItemName, type ShoppingListItem } from "@/lib/types";
+
+export type ShoppingActionResult =
+  | { ok: true; item?: ShoppingListItem }
+  | { ok: false; error: string };
+
+export async function addShoppingItem(
+  formData: FormData
+): Promise<ShoppingActionResult> {
+  const household = await requireHousehold();
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const name = normalizeItemName(String(formData.get("name") ?? ""));
+  if (!name) return { ok: false, error: "Nama barang diperlukan." };
+
+  const rawQuantity = Number(formData.get("quantity") ?? 1);
+  const quantity =
+    Number.isFinite(rawQuantity) && rawQuantity > 0 ? rawQuantity : 1;
+  const unitRaw = String(formData.get("unit") ?? "").trim();
+  const unit = unitRaw || null;
+
+  const { data: listId, error: listError } = await supabase.rpc(
+    "get_or_create_shopping_list",
+    { p_household_id: household.id }
+  );
+  if (listError || !listId) {
+    return { ok: false, error: "Senarai belian tidak dapat dibuka." };
+  }
+
+  const { data, error } = await supabase
+    .from("shopping_list_items")
+    .insert({
+      shopping_list_id: listId as string,
+      name,
+      quantity,
+      unit,
+      source: "manual",
+      added_by: user.id,
+    })
+    .select()
+    .single();
+
+  if (error || !data) {
+    return { ok: false, error: "Gagal menambah barang. Cuba lagi." };
+  }
+
+  revalidatePath("/senarai");
+  return { ok: true, item: data as ShoppingListItem };
+}
+
+export async function toggleShoppingItem(
+  formData: FormData
+): Promise<ShoppingActionResult> {
+  await requireHousehold();
+  const supabase = await createClient();
+
+  const id = String(formData.get("id") ?? "");
+  const isCompleted = String(formData.get("completed") ?? "") === "true";
+  if (!id) return { ok: false, error: "Barang tidak dijumpai." };
+
+  const { error } = await supabase
+    .from("shopping_list_items")
+    .update({ is_completed: isCompleted })
+    .eq("id", id);
+
+  if (error) return { ok: false, error: "Gagal mengemas kini barang." };
+
+  revalidatePath("/senarai");
+  return { ok: true };
+}
+
+export async function deleteShoppingItem(
+  formData: FormData
+): Promise<ShoppingActionResult> {
+  await requireHousehold();
+  const supabase = await createClient();
+
+  const id = String(formData.get("id") ?? "");
+  if (!id) return { ok: false, error: "Barang tidak dijumpai." };
+
+  const { error } = await supabase
+    .from("shopping_list_items")
+    .delete()
+    .eq("id", id);
+
+  if (error) return { ok: false, error: "Gagal memadam barang." };
+
+  revalidatePath("/senarai");
+  return { ok: true };
+}

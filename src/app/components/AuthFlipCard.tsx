@@ -48,7 +48,7 @@ function SubmitButton({
     <button
       type="submit"
       disabled={pending}
-      className="btn-press mt-2 h-[52px] w-full rounded-full bg-accent text-[15px] font-semibold text-white disabled:opacity-60"
+      className="btn-press mt-6 h-[52px] w-full rounded-full bg-accent text-[15px] font-semibold text-white disabled:opacity-60"
     >
       {pending ? pendingLabel : label}
     </button>

@@ -10,11 +10,13 @@ import {
   Settings,
 } from "lucide-react";
 
-// 5 slots per DESIGN.md §6 — scan button raised in the center
+// Bottom nav "liquid glass" per dashboard-mockup.html (Material 3 pattern):
+// 4 destinasi dengan pil olive-light pada tab aktif + FAB Imbas di tengah.
+// Dipaparkan pada semua saiz skrin — app ini mobile-first (PWA).
 const TABS = [
   { href: "/", label: "Inventori", Icon: Home },
   { href: "/senarai", label: "Senarai", Icon: ClipboardList },
-  { href: "/scan", label: "Imbas", Icon: ScanLine }, // rendered as center button
+  { href: "/scan", label: "Imbas", Icon: ScanLine }, // rendered as center FAB
   { href: "/resepi", label: "Resepi", Icon: ChefHat },
   { href: "/dapur", label: "Dapur", Icon: Settings },
 ];
@@ -27,54 +29,92 @@ export default function BottomNav() {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
-  return (
-    <nav
-      className="sticky bottom-0 z-10 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
-      style={{ boxShadow: "0 -1px 0 var(--color-line)" }}
-    >
-      <div className="mx-auto flex h-16 max-w-lg items-end">
-        {others.slice(0, 2).map((tab) => (
-          <NavItem key={tab.href} {...tab} active={isActive(tab.href)} />
-        ))}
+  const tab = (t: (typeof TABS)[number]) => {
+    const active = isActive(t.href);
+    return (
+      <Link
+        key={t.href}
+        href={t.href}
+        className="btn-press flex h-16 w-[68px] flex-col items-center justify-center gap-0.5"
+      >
+        <span
+          className={`flex h-7 w-12 items-center justify-center rounded-full ${
+            active ? "bg-olive-light" : ""
+          }`}
+        >
+          <t.Icon
+            size={20}
+            strokeWidth={active ? 2.25 : 1.75}
+            className={active ? "text-ink" : "text-ink-3"}
+          />
+        </span>
+        <span
+          className={`text-[10px] leading-[12px] ${
+            active
+              ? "font-extrabold text-ink"
+              : "font-semibold text-ink-3"
+          }`}
+        >
+          {t.label}
+        </span>
+      </Link>
+    );
+  };
 
-        <div className="flex flex-1 justify-center">
+  return (
+    <>
+      {/* Liquid Glass SVG distortion filter (Chromium; fallback frosted glass) */}
+      <svg
+        aria-hidden="true"
+        className="absolute h-0 w-0 overflow-hidden"
+      >
+        <filter id="liquid-glass" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.008 0.012"
+            numOctaves="2"
+            seed="7"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="26"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </svg>
+
+      <nav className="liquid-glass fixed bottom-0 left-0 right-0 z-20 px-2 pt-1.5 pb-safe">
+        <div className="mx-auto flex max-w-[560px] items-center justify-around">
+          {others.slice(0, 2).map(tab)}
+
+          {/* FAB: imbas resit (tindakan utama, primary) */}
           <Link
             href={scan.href}
             aria-label="Imbas resit"
-            className="btn-press -mt-3 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-float"
+            className="flex h-16 w-[76px] flex-col items-center justify-center"
           >
-            <scan.Icon size={22} strokeWidth={1.75} />
+            <span className="btn-press relative flex h-14 w-14 items-center justify-center rounded-full bg-accent shadow-float ring-4 ring-bg">
+              <span
+                className="fab-ring absolute inset-0 rounded-full bg-accent"
+                aria-hidden
+              />
+              <scan.Icon
+                size={28}
+                strokeWidth={2}
+                className="relative text-white"
+              />
+            </span>
+            <span className="mt-0.5 text-[10px] font-semibold leading-[12px] text-ink-3">
+              {scan.label}
+            </span>
           </Link>
+
+          {others.slice(2).map(tab)}
         </div>
-
-        {others.slice(2).map((tab) => (
-          <NavItem key={tab.href} {...tab} active={isActive(tab.href)} />
-        ))}
-      </div>
-    </nav>
-  );
-}
-
-function NavItem({
-  href,
-  label,
-  Icon,
-  active,
-}: {
-  href: string;
-  label: string;
-  Icon: typeof Home;
-  active: boolean;
-}) {
-  return (
-    <Link
-      href={href}
-      className={`btn-press flex flex-1 flex-col items-center gap-0.5 py-2 ${
-        active ? "text-ink" : "text-ink-3"
-      }`}
-    >
-      <Icon size={22} strokeWidth={1.75} />
-      <span className="text-[11px] font-semibold leading-[14px]">{label}</span>
-    </Link>
+      </nav>
+    </>
   );
 }

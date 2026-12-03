@@ -55,7 +55,7 @@ function AddSubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="btn-press mt-1 h-[52px] w-full rounded-full bg-ink text-[15px] font-semibold text-white disabled:opacity-60"
+      className="btn-press mt-1 h-[52px] w-full rounded-full bg-accent text-[15px] font-semibold text-white disabled:opacity-60"
     >
       {pending ? "Menambah…" : "Tambah ke senarai"}
     </button>
@@ -65,7 +65,7 @@ function AddSubmitButton() {
 function ItemRow({ item, fresh, onToggle, onDelete }: RowProps) {
   return (
     <li
-      className={`flex min-h-14 items-center gap-3 rounded-md bg-surface px-3 py-2 ${
+      className={`flex min-h-14 items-center gap-3 rounded-md bg-white px-3 py-2 shadow-soft ${
         fresh ? "senarai-enter" : ""
       }`}
     >
@@ -386,7 +386,7 @@ export default function SenaraiClient({
         : "bg-ink-3";
 
   return (
-    <div className="space-y-6 pb-20">
+    <div className="space-y-6">
       <style>{`
         @keyframes senarai-enter {
           from {
@@ -397,7 +397,7 @@ export default function SenaraiClient({
           to {
             opacity: 1;
             transform: translateY(0);
-            background-color: var(--color-surface);
+            background-color: rgb(255 255 255);
           }
         }
         .senarai-enter {
@@ -424,7 +424,7 @@ export default function SenaraiClient({
               Senarai Belian
             </h1>
           </div>
-          <span className="rounded-full bg-accent-soft px-3 py-1 text-[13px] font-semibold tabular-nums text-ink-2">
+          <span className="rounded-full border border-olive/20 bg-olive-light px-3 py-1 text-[13px] font-semibold tabular-nums text-ink">
             {pending.length} belum beli
           </span>
         </div>
@@ -455,7 +455,7 @@ export default function SenaraiClient({
       ) : null}
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl bg-surface px-6 py-14 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-xl bg-white px-6 py-14 text-center shadow-card">
           <ClipboardList
             size={40}
             strokeWidth={1.75}
@@ -471,7 +471,7 @@ export default function SenaraiClient({
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="btn-press rounded-full bg-ink px-5 py-3 text-[13px] font-semibold text-white"
+            className="btn-press rounded-full bg-accent px-5 py-3 text-[13px] font-semibold text-white"
           >
             Tambah barang pertama
           </button>
@@ -486,7 +486,7 @@ export default function SenaraiClient({
               </span>
             </h2>
             {pending.length === 0 ? (
-              <p className="rounded-md bg-surface px-3 py-6 text-center text-[13px] font-medium text-ink-3">
+              <p className="rounded-md bg-white px-3 py-6 text-center text-[13px] font-medium text-ink-3 shadow-soft">
                 Semua barang dah dibeli.
               </p>
             ) : (
@@ -532,7 +532,7 @@ export default function SenaraiClient({
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Tambah barang ke senarai"
-        className="btn-press fixed bottom-[calc(80px+env(safe-area-inset-bottom))] right-5 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-ink text-white shadow-card lg:bottom-8 lg:right-8"
+        className="btn-press fixed bottom-[calc(104px+env(safe-area-inset-bottom))] right-[max(1.25rem,calc(50%-260px))] z-20 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-float"
       >
         <Plus size={24} aria-hidden />
       </button>

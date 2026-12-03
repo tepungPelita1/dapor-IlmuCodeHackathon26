@@ -48,8 +48,71 @@ body {
   transform: scale(.97);
 }
 
+/* skeleton shimmer (DESIGN.md §7 loading, §9 gerakan) */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / .65),
+    transparent
+  );
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* element entry: fade + 8px rise (DESIGN.md §9) */
+.animate-rise {
+  animation: rise 200ms var(--ease-soft) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* wiggle for the loading chef hat */
+.animate-wiggle {
+  animation: wiggle 1.2s var(--ease-soft) infinite;
+}
+@keyframes wiggle {
+  0%, 100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn-press:active {
     transform: none;
+  }
+  .shimmer::after,
+  .animate-wiggle {
+    animation: none;
+  }
+  .animate-rise {
+    animation-name: fade;
+    animation-duration: 200ms;
+    animation-timing-function: linear;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
   }
 }

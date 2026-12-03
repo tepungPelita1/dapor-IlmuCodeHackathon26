@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTransition } from "react";
-import { BookOpen, ChevronDown, Plus } from "lucide-react";
+import { Check, ChevronDown, Plus } from "lucide-react";
 import { addMissingToShoppingList } from "@/lib/shopping-list-actions";
 import type { RecipeSuggestion } from "@/lib/types";
 
@@ -23,6 +23,7 @@ export default function RecipeCard({ recipe, haveSet }: Props) {
   const haveCount = haveFlags.filter(Boolean).length;
   const total = recipe.ingredients.length;
   const missing = recipe.ingredients.filter((_, i) => !haveFlags[i]);
+  const matchRatio = total > 0 ? haveCount / total : 0;
 
   const [failed, setFailed] = useState(false);
 
@@ -40,19 +41,29 @@ export default function RecipeCard({ recipe, haveSet }: Props) {
     <article className="overflow-hidden rounded-[var(--radius-lg)] bg-white shadow-card">
       {/* Placeholder illustration — swap for real images / 3D food art later */}
       <div className="flex aspect-[4/3] items-center justify-center bg-surface-2">
-        <BookOpen size={56} strokeWidth={1.75} className="text-ink-3" />
+        <span className="text-[56px] leading-none" aria-hidden>
+          🍽️
+        </span>
       </div>
 
       <div className="space-y-4 p-4">
-        <div className="space-y-1">
+        <div className="flex items-start justify-between gap-2.5">
           <h3 className="text-[18px] font-semibold leading-[24px]">
             {recipe.title}
           </h3>
-          <p className="text-[13px] font-medium leading-[18px] text-ink-3">
-            ⏱ {recipe.minutes} min · {recipe.servings} orang · {haveCount}/
-            {total} bahan ada
-          </p>
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+              matchRatio >= 0.7
+                ? "bg-success-soft text-success"
+                : "bg-warning-soft text-warning"
+            }`}
+          >
+            {haveCount}/{total} bahan ada
+          </span>
         </div>
+        <p className="text-[13px] font-medium leading-[18px] text-ink-3">
+          ⏱ {recipe.minutes} min · 🍴 {recipe.servings} orang
+        </p>
 
         <ul className="space-y-1.5">
           {recipe.ingredients.map((ing, i) => (
@@ -64,12 +75,18 @@ export default function RecipeCard({ recipe, haveSet }: Props) {
             >
               <span
                 aria-hidden
-                className={`h-4 w-4 shrink-0 rounded-full border ${
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
                   haveFlags[i]
-                    ? "border-success bg-success-soft"
-                    : "border-line bg-surface"
+                    ? "bg-success-soft text-success"
+                    : "bg-danger-soft text-danger"
                 }`}
-              />
+              >
+                {haveFlags[i] ? (
+                  <Check size={13} strokeWidth={2.5} />
+                ) : (
+                  <Plus size={13} strokeWidth={2.5} />
+                )}
+              </span>
               <span className="capitalize">{ing.name}</span>
               <span className="ml-auto text-[13px] text-ink-3">
                 {ing.quantity}
@@ -87,7 +104,7 @@ export default function RecipeCard({ recipe, haveSet }: Props) {
               type="button"
               disabled={added || isPending}
               onClick={addMissing}
-              className={`btn-press flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold ${
+              className={`btn-press flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-colors duration-200 ${
                 failed
                   ? "bg-danger-soft text-danger"
                   : added
@@ -98,7 +115,10 @@ export default function RecipeCard({ recipe, haveSet }: Props) {
               {failed ? (
                 "Gagal — cuba semula"
               ) : added ? (
-                "Ditambah ke senarai belian"
+                <>
+                  <Check size={20} strokeWidth={1.75} aria-hidden />
+                  Ditambah ke senarai belian
+                </>
               ) : isPending ? (
                 "Menambah…"
               ) : (
@@ -129,7 +149,7 @@ export default function RecipeCard({ recipe, haveSet }: Props) {
         </button>
 
         {stepsOpen && (
-          <ol className="ml-4 list-decimal space-y-1 text-[15px] font-medium leading-[22px] text-ink-2">
+          <ol className="animate-rise ml-4 list-decimal space-y-1 text-[15px] font-medium leading-[22px] text-ink-2">
             {recipe.steps.map((step) => (
               <li key={step}>{step}</li>
             ))}

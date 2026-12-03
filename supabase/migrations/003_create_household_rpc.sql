@@ -5,6 +5,10 @@
 --
 -- Run in Supabase SQL Editor. Safe to re-run.
 
+-- drop first: CREATE OR REPLACE cannot change a function's return type
+drop function if exists public.create_household(text);
+drop function if exists public.join_household(text);
+
 create or replace function public.create_household(p_name text)
 returns jsonb
 language plpgsql

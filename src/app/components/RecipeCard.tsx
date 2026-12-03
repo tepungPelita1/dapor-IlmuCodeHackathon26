@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useTransition } from "react";
 import { BookOpen, ChevronDown, Plus } from "lucide-react";
+import { addMissingToShoppingList } from "@/lib/shopping-list-actions";
 import type { RecipeSuggestion } from "@/lib/types";
 
 type Props = {
@@ -13,6 +15,7 @@ type Props = {
 export default function RecipeCard({ recipe, haveSet }: Props) {
   const [stepsOpen, setStepsOpen] = useState(false);
   const [added, setAdded] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
   const haveFlags = recipe.ingredients.map((ing) =>
     haveSet.has(ing.name.toLowerCase())
@@ -20,6 +23,15 @@ export default function RecipeCard({ recipe, haveSet }: Props) {
   const haveCount = haveFlags.filter(Boolean).length;
   const total = recipe.ingredients.length;
   const missing = recipe.ingredients.filter((_, i) => !haveFlags[i]);
+
+  const addMissing = () => {
+    startTransition(async () => {
+      await addMissingToShoppingList(
+        missing.map((m) => ({ name: m.name, quantity: m.quantity }))
+      );
+      setAdded(true);
+    });
+  };
 
   return (
     <article className="overflow-hidden rounded-[var(--radius-lg)] bg-white shadow-card">
@@ -70,16 +82,16 @@ export default function RecipeCard({ recipe, haveSet }: Props) {
             </p>
             <button
               type="button"
-              disabled={added}
-              onClick={() => setAdded(true)}
+              disabled={added || isPending}
+              onClick={addMissing}
               className={`btn-press flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold ${
-                added
-                  ? "bg-success-soft text-success"
-                  : "bg-ink text-white"
+                added ? "bg-success-soft text-success" : "bg-ink text-white"
               }`}
             >
               {added ? (
                 "Ditambah ke senarai belian"
+              ) : isPending ? (
+                "Menambah…"
               ) : (
                 <>
                   <Plus size={20} strokeWidth={1.75} aria-hidden />

@@ -291,11 +291,6 @@ export default function AuthFlipCard({
           </div>
         </div>
       </div>
-
-      {/* Vecteezy free license requires attribution */}
-      <p className="relative z-10 mt-6 text-center text-[11px] font-medium text-ink-3">
-        Ilustrasi makanan oleh Vecteezy
-      </p>
     </div>
   );
 }

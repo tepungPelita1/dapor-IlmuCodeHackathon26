@@ -39,7 +39,7 @@ export default function BottomNav() {
       >
         <span
           className={`flex h-7 w-12 items-center justify-center rounded-full ${
-            active ? "bg-olive-light" : ""
+            active ? "bg-white shadow-soft" : ""
           }`}
         >
           <t.Icon

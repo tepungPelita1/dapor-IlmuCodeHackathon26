@@ -63,7 +63,7 @@ body {
    fallback for other browsers (first declaration wins when url() is invalid). */
 .liquid-glass {
   position: relative;
-  background: rgb(243 246 244 / .72);
+  background: rgb(255 255 255 / .55);
   backdrop-filter: blur(12px) saturate(1.6);
   backdrop-filter: url(#liquid-glass) blur(12px) saturate(1.6);
   box-shadow:

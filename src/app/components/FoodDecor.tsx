@@ -86,10 +86,10 @@ const ITEMS: FoodItem[] = [
 ];
 
 /** Free-space bands around the card (top / bottom / left / right). */
-function bandsAroundCard(): Rect[] {
+function bandsAroundCard(cardSelector: string): Rect[] {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const card = document.querySelector<HTMLElement>(".auth-flip-scene");
+  const card = document.querySelector<HTMLElement>(cardSelector);
   const bands: Rect[] = [];
 
   if (card) {
@@ -121,8 +121,8 @@ function clampCenter(value: number, lo: number, hi: number) {
   return Math.min(Math.max(value, lo), hi);
 }
 
-function place(): Placed[] {
-  const bands = bandsAroundCard();
+function place(cardSelector: string): Placed[] {
+  const bands = bandsAroundCard(cardSelector);
   const order = [...bands].sort(() => Math.random() - 0.5);
   const items = [...ITEMS].sort(() => Math.random() - 0.5);
 
@@ -160,7 +160,11 @@ function place(): Placed[] {
   });
 }
 
-export default function FoodDecor() {
+export default function FoodDecor({
+  cardSelector = ".auth-flip-scene",
+}: {
+  cardSelector?: string;
+}) {
   const [placed, setPlaced] = useState<Placed[]>([]);
 
   useEffect(() => {
@@ -168,7 +172,7 @@ export default function FoodDecor() {
     let cancelled = false;
 
     const apply = () => {
-      if (!cancelled) setPlaced(place());
+      if (!cancelled) setPlaced(place(cardSelector));
     };
     const schedule = () => {
       cancelAnimationFrame(frame);
@@ -184,7 +188,7 @@ export default function FoodDecor() {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", schedule);
     };
-  }, []);
+  }, [cardSelector]);
 
   if (placed.length === 0) return null;
 

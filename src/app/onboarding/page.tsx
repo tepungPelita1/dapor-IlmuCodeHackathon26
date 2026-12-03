@@ -1,7 +1,9 @@
+import Image from "next/image";
 import { logout } from "@/lib/auth-actions";
 import { createHousehold, joinHousehold } from "@/lib/household-actions";
 import { getHouseholdForUser } from "@/lib/household";
 import { redirect } from "next/navigation";
+import FoodDecor from "../components/FoodDecor";
 
 // reads the auth session to check household membership — dynamic by nature
 export const instant = false;
@@ -16,20 +18,13 @@ export default async function OnboardingPage({
   const { error } = await searchParams;
 
   return (
-    <main className="flex min-h-dvh flex-col justify-center px-5 py-12">
-      <div className="mx-auto w-full max-w-sm space-y-8">
-        <div>
-          <h1 className="mb-2 text-[28px] font-bold leading-[34px]">
-            Sediakan dapur anda
-          </h1>
-          <p className="text-[15px] font-medium leading-[22px] text-ink-2">
-            Cipta dapur baru untuk keluarga anda, atau sertai dengan kod
-            jemputan.
-          </p>
-        </div>
+    <main className="relative flex min-h-dvh flex-col items-center justify-center px-5 py-10">
+      {/* decorative food items scattered around the card (random per visit) */}
+      <FoodDecor cardSelector=".onboarding-card" />
 
+      <div className="relative z-10 mx-auto w-full max-w-sm">
         {error ? (
-          <p className="rounded-md bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
+          <p className="mb-4 rounded-md bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
             {error === "tiada"
               ? "Kod jemputan tidak dijumpai."
               : error === "nama"
@@ -40,53 +35,74 @@ export default async function OnboardingPage({
           </p>
         ) : null}
 
-        <form action={createHousehold} className="space-y-4">
-          <h2 className="text-[18px] font-semibold leading-[24px]">
-            Cipta dapur baru
-          </h2>
-          <input
-            name="name"
-            placeholder="cth. Dapur Keluarga Abu"
-            required
-            className="h-12 w-full rounded-md bg-surface px-4 text-[15px] outline-none focus:ring-2 focus:ring-accent"
-          />
-          <button
-            type="submit"
-            className="btn-press h-[52px] w-full rounded-full bg-ink text-[15px] font-semibold text-white"
-          >
-            Cipta
-          </button>
-        </form>
+        <div className="onboarding-card rounded-xl bg-white p-6 shadow-card">
+          <div className="mb-5 flex flex-col items-center gap-3 text-center">
+            <Image
+              src="/icon-512.png"
+              alt=""
+              width={56}
+              height={56}
+              className="rounded-xl shadow-soft"
+              priority
+            />
+            <div>
+              <h1 className="text-[22px] font-bold leading-[28px]">
+                Sediakan dapur anda
+              </h1>
+              <p className="mt-1 text-[13px] font-medium text-ink-2">
+                Cipta dapur baru, atau sertai dengan kod jemputan.
+              </p>
+            </div>
+          </div>
 
-        <div className="flex items-center gap-4 text-[11px] font-semibold text-ink-3">
-          <span className="h-px flex-1 bg-line" />
-          ATAU
-          <span className="h-px flex-1 bg-line" />
+          <form action={createHousehold} className="space-y-3">
+            <h2 className="text-[15px] font-semibold leading-[20px]">
+              Cipta dapur baru
+            </h2>
+            <input
+              name="name"
+              placeholder="cth. Dapur Keluarga Abu"
+              required
+              className="h-12 w-full rounded-md bg-surface px-4 text-[15px] outline-none focus:ring-2 focus:ring-accent"
+            />
+            <button
+              type="submit"
+              className="btn-press mt-3 h-[52px] w-full rounded-full bg-accent text-[15px] font-semibold text-white"
+            >
+              Cipta
+            </button>
+          </form>
+
+          <div className="my-5 flex items-center gap-4 text-[11px] font-semibold text-ink-3">
+            <span className="h-px flex-1 bg-line" />
+            ATAU
+            <span className="h-px flex-1 bg-line" />
+          </div>
+
+          <form action={joinHousehold} className="space-y-3">
+            <h2 className="text-[15px] font-semibold leading-[20px]">
+              Masuk kod jemputan
+            </h2>
+            <input
+              name="invite_code"
+              placeholder="cth. A7X2K9"
+              required
+              maxLength={6}
+              autoCapitalize="characters"
+              className="h-12 w-full rounded-md bg-surface px-4 text-center font-mono text-[15px] uppercase tracking-widest outline-none focus:ring-2 focus:ring-accent"
+            />
+            <button
+              type="submit"
+              className="btn-press mt-3 h-[52px] w-full rounded-full bg-accent text-[15px] font-semibold text-white"
+            >
+              Sertai
+            </button>
+          </form>
         </div>
-
-        <form action={joinHousehold} className="space-y-4">
-          <h2 className="text-[18px] font-semibold leading-[24px]">
-            Masuk kod jemputan
-          </h2>
-          <input
-            name="invite_code"
-            placeholder="cth. A7X2K9"
-            required
-            maxLength={6}
-            autoCapitalize="characters"
-            className="h-12 w-full rounded-md bg-surface px-4 text-center font-mono text-[15px] uppercase tracking-widest outline-none focus:ring-2 focus:ring-accent"
-          />
-          <button
-            type="submit"
-            className="btn-press h-12 w-full rounded-md bg-surface text-[15px] font-semibold text-ink"
-          >
-            Sertai
-          </button>
-        </form>
 
         <form
           action={logout}
-          className="text-center text-sm font-medium text-ink-3"
+          className="mt-6 text-center text-[13px] font-medium text-ink-3"
         >
           <button type="submit" className="hover:text-ink-2">
             Log keluar

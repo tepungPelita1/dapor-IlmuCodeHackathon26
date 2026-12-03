@@ -1,0 +1,120 @@
+"use client";
+
+import { useState } from "react";
+import { BookOpen, ChevronDown, Plus } from "lucide-react";
+import type { RecipeSuggestion } from "@/lib/types";
+
+type Props = {
+  recipe: RecipeSuggestion;
+  /** Names of ingredients already in the household inventory (normalized). */
+  haveSet: Set<string>;
+};
+
+export default function RecipeCard({ recipe, haveSet }: Props) {
+  const [stepsOpen, setStepsOpen] = useState(false);
+  const [added, setAdded] = useState(false);
+
+  const haveFlags = recipe.ingredients.map((ing) =>
+    haveSet.has(ing.name.toLowerCase())
+  );
+  const haveCount = haveFlags.filter(Boolean).length;
+  const total = recipe.ingredients.length;
+  const missing = recipe.ingredients.filter((_, i) => !haveFlags[i]);
+
+  return (
+    <article className="overflow-hidden rounded-[var(--radius-lg)] bg-white shadow-card">
+      {/* Placeholder illustration — swap for real images / 3D food art later */}
+      <div className="flex aspect-[4/3] items-center justify-center bg-surface-2">
+        <BookOpen size={56} strokeWidth={1.75} className="text-ink-3" />
+      </div>
+
+      <div className="space-y-4 p-4">
+        <div className="space-y-1">
+          <h3 className="text-[18px] font-semibold leading-[24px]">
+            {recipe.title}
+          </h3>
+          <p className="text-[13px] font-medium leading-[18px] text-ink-3">
+            ⏱ {recipe.minutes} min · {recipe.servings} orang · {haveCount}/
+            {total} bahan ada
+          </p>
+        </div>
+
+        <ul className="space-y-1.5">
+          {recipe.ingredients.map((ing, i) => (
+            <li
+              key={ing.name}
+              className={`flex items-center gap-2.5 text-[15px] font-medium leading-[22px] ${
+                haveFlags[i] ? "text-ink" : "text-ink-2"
+              }`}
+            >
+              <span
+                aria-hidden
+                className={`h-4 w-4 shrink-0 rounded-full border ${
+                  haveFlags[i]
+                    ? "border-success bg-success-soft"
+                    : "border-line bg-surface"
+                }`}
+              />
+              <span className="capitalize">{ing.name}</span>
+              <span className="ml-auto text-[13px] text-ink-3">
+                {ing.quantity}
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        {missing.length > 0 && (
+          <div className="space-y-2.5">
+            <p className="rounded-[var(--radius-sm)] bg-warning-soft px-3 py-2 text-[13px] font-medium leading-[18px]">
+              Kurang: {missing.map((m) => m.name).join(", ")}
+            </p>
+            <button
+              type="button"
+              disabled={added}
+              onClick={() => setAdded(true)}
+              className={`btn-press flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold ${
+                added
+                  ? "bg-success-soft text-success"
+                  : "bg-ink text-white"
+              }`}
+            >
+              {added ? (
+                "Ditambah ke senarai belian"
+              ) : (
+                <>
+                  <Plus size={20} strokeWidth={1.75} aria-hidden />
+                  Tambah {missing.length} bahan ke senarai
+                </>
+              )}
+            </button>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setStepsOpen((v) => !v)}
+          aria-expanded={stepsOpen}
+          className="flex w-full items-center justify-between text-[13px] font-semibold text-accent"
+        >
+          {stepsOpen ? "Tutup langkah masak" : "Lihat langkah masak"}
+          <ChevronDown
+            size={16}
+            strokeWidth={1.75}
+            aria-hidden
+            className={`transition-transform duration-200 ${
+              stepsOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+
+        {stepsOpen && (
+          <ol className="ml-4 list-decimal space-y-1 text-[15px] font-medium leading-[22px] text-ink-2">
+            {recipe.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        )}
+      </div>
+    </article>
+  );
+}

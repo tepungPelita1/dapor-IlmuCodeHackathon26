@@ -1,25 +1,30 @@
 // Owner: Aizam (feat/recipe-suggest)
 // Inventori → POST /api/suggest-recipes → 3 resepi BM + bahan kurang →
 // tambah ke senarai beli.
-import { ChefHat } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { requireHousehold } from "@/lib/household";
 import AppShell from "../components/AppShell";
+import ResepiClient from "./ResepiClient";
+import type { Item } from "@/lib/types";
 
-export default function ResepiPage() {
+// this page reads the auth session and inventory — dynamic by nature
+export const instant = false;
+
+export default async function ResepiPage() {
+  const household = await requireHousehold();
+  const supabase = await createClient();
+
+  const { data: items } = await supabase
+    .from("items")
+    .select("*")
+    .eq("household_id", household.id)
+    .order("name");
+
+  const inventory = (items ?? []) as Item[];
+
   return (
     <AppShell>
-      <div className="space-y-6">
-        <h1 className="text-[22px] font-bold leading-[28px]">
-          Cadangan Resepi
-        </h1>
-
-        <div className="flex flex-col items-center justify-center gap-3 rounded-xl bg-surface px-6 py-16">
-          <ChefHat size={40} strokeWidth={1.75} className="text-ink-3" />
-          <p className="text-center text-[15px] font-medium text-ink-2">
-            Belum siap — Aizam bina di sini (branch{" "}
-            <code className="text-[13px]">feat/recipe-suggest</code>).
-          </p>
-        </div>
-      </div>
+      <ResepiClient inventory={inventory} />
     </AppShell>
   );
 }

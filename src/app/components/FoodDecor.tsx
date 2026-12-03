@@ -7,10 +7,8 @@ import Image from "next/image";
 // (source sheet: Vecteezy "illustration of various food items").
 // The bread and milk are redrawn as inline SVG for crisp edges;
 // the rest are transparent PNG crops from the sheet.
-// Items are placed in the free space AROUND the card after mount —
+// Items are scattered randomly around the card after mount —
 // random on every visit, decorative only (pointer-events off, aria-hidden).
-
-type Rect = { x0: number; y0: number; x1: number; y1: number };
 
 type FoodItem =
   | { type: "img"; src: string; w: number; h: number }
@@ -27,8 +25,6 @@ type Placed = {
 };
 
 const EDGE = 16; // keep away from viewport edges
-const GAP = 14; // keep away from the card
-const MIN_BAND = 44; // a band narrower than this is not used
 
 function BreadArt() {
   return (
@@ -85,73 +81,55 @@ const ITEMS: FoodItem[] = [
   { type: "img", src: "/food/juice.png", w: 32, h: 74 },
 ];
 
-/** Free-space bands around the card (top / bottom / left / right). */
-function bandsAroundCard(cardSelector: string): Rect[] {
+/** Random-scatter placement: sample positions across the whole viewport
+ *  and keep the ones furthest from the card and from each other. Items
+ *  may peek from behind the card when space is tight (phone screens). */
+function place(cardSelector: string): Placed[] {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const card = document.querySelector<HTMLElement>(cardSelector);
-  const bands: Rect[] = [];
+  const cardEl = document.querySelector<HTMLElement>(cardSelector);
+  const card = cardEl ? cardEl.getBoundingClientRect() : null;
 
-  if (card) {
-    const r = card.getBoundingClientRect();
-    if (r.top - GAP - EDGE >= MIN_BAND) {
-      bands.push({ x0: EDGE, y0: EDGE, x1: vw - EDGE, y1: r.top - GAP });
-    }
-    if (vh - EDGE - (r.bottom + GAP) >= MIN_BAND) {
-      bands.push({ x0: EDGE, y0: r.bottom + GAP, x1: vw - EDGE, y1: vh - EDGE });
-    }
-    if (r.left - GAP - EDGE >= MIN_BAND) {
-      bands.push({ x0: EDGE, y0: r.top, x1: r.left - GAP, y1: r.bottom });
-    }
-    if (vw - EDGE - (r.right + GAP) >= MIN_BAND) {
-      bands.push({ x0: r.right + GAP, y0: r.top, x1: vw - EDGE, y1: r.bottom });
-    }
-  }
-
-  // tiny viewport: let items float behind the card instead
-  if (bands.length === 0) {
-    bands.push({ x0: EDGE, y0: EDGE, x1: vw - EDGE, y1: vh - EDGE });
-  }
-  return bands;
-}
-
-/** Clamp a value into [lo, hi]; center of the range when it is inverted. */
-function clampCenter(value: number, lo: number, hi: number) {
-  if (lo > hi) return (lo + hi) / 2;
-  return Math.min(Math.max(value, lo), hi);
-}
-
-function place(cardSelector: string): Placed[] {
-  const bands = bandsAroundCard(cardSelector);
-  const order = [...bands].sort(() => Math.random() - 0.5);
   const items = [...ITEMS].sort(() => Math.random() - 0.5);
+  const taken: { x: number; y: number; r: number }[] = [];
 
-  // distribute items over the bands, one cell per item within each band
-  const counts = new Map<Rect, number>();
-  const assignments = items.map((item, i) => {
-    const band = order[i % order.length];
-    const idx = counts.get(band) ?? 0;
-    counts.set(band, idx + 1);
-    return { item, band, idx };
-  });
+  const rand = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
 
-  return assignments.map(({ item, band, idx }) => {
-    const count = counts.get(band) ?? 1;
-    const cellW = (band.x1 - band.x0) / count;
-    const jitterY = (Math.random() - 0.5) * (band.y1 - band.y0) * 0.4;
+  return items.map((item) => {
+    const halfW = item.w / 2;
+    const halfH = item.h / 2;
+    const radius = Math.max(halfW, halfH);
+
+    let best = { x: vw / 2, y: vh / 2, score: -Infinity };
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const x = rand(EDGE + halfW, vw - EDGE - halfW);
+      const y = rand(EDGE + halfH, vh - EDGE - halfH);
+
+      let score = Math.random() * 20; // tie-breaker jitter
+
+      // prefer centers outside the card — distance to the card rect
+      if (card) {
+        const cx = Math.min(Math.max(x, card.left), card.right);
+        const cy = Math.min(Math.max(y, card.top), card.bottom);
+        score += Math.min(Math.hypot(x - cx, y - cy), 140) * 2;
+      }
+
+      // keep items apart from each other
+      for (const p of taken) {
+        const d = Math.hypot(x - p.x, y - p.y);
+        const minD = p.r + radius + 16;
+        if (d < minD) score -= (minD - d) * 3;
+      }
+
+      if (score > best.score) best = { x, y, score };
+    }
+
+    taken.push({ x: best.x, y: best.y, r: radius });
 
     return {
       item,
-      x: clampCenter(
-        band.x0 + cellW * (idx + 0.5) + (Math.random() * 12 - 6),
-        band.x0 + item.w / 2,
-        band.x1 - item.w / 2
-      ),
-      y: clampCenter(
-        (band.y0 + band.y1) / 2 + jitterY,
-        band.y0 + item.h / 2,
-        band.y1 - item.h / 2
-      ),
+      x: best.x,
+      y: best.y,
       rotate: Math.random() * 24 - 12,
       scale: 0.85 + Math.random() * 0.3,
       duration: 5 + Math.random() * 3,

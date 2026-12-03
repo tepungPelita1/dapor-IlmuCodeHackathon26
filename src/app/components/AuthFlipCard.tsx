@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import Image from "next/image";
 import { login, signup } from "@/lib/auth-actions";
@@ -90,12 +90,48 @@ export default function AuthFlipCard({
 }) {
   const [side, setSide] = useState<Side>(initial);
 
+  // keep the URL in sync with the visible side (no reload) — the address
+  // bar and shared links always say which mode the user is on
+  useEffect(() => {
+    const target = side === "login" ? "/login" : "/signup";
+    if (window.location.pathname !== target) {
+      window.history.replaceState(null, "", target);
+    }
+  }, [side]);
+
   return (
     <div className="mx-auto w-full max-w-sm">
       <style>{FLIP_CSS}</style>
 
-      {/* error banner lives outside the card so both faces stay equal height */}
-      <SearchParamError messages={errorMessages} />
+      {/* segmented tabs — the mode is always explicit, flip is just the
+          transition; the error banner only shows on the side it belongs to */}
+      <div
+        role="tablist"
+        aria-label="Mod akaun"
+        className="mb-4 flex rounded-full bg-surface p-1"
+      >
+        {(["login", "signup"] as const).map((tabSide) => {
+          const active = side === tabSide;
+          return (
+            <button
+              key={tabSide}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setSide(tabSide)}
+              className={`btn-press flex-1 rounded-full py-2.5 text-[13px] font-semibold ${
+                active ? "bg-white text-ink shadow-soft" : "text-ink-2"
+              }`}
+            >
+              {tabSide === "login" ? "Log masuk" : "Daftar"}
+            </button>
+          );
+        })}
+      </div>
+
+      {side === initial ? (
+        <SearchParamError messages={errorMessages} />
+      ) : null}
 
       <div className="auth-flip-scene">
         <div className={`auth-flip-card ${side === "signup" ? "flipped" : ""}`}>

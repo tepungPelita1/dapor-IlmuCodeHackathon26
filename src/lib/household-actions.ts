@@ -14,19 +14,13 @@ export async function createHousehold(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   if (!name) redirect("/onboarding?error=nama");
 
-  const { data: household, error } = await supabase
-    .from("households")
-    .insert({ name })
-    .select("id")
-    .single();
+  // atomic RPC: inserts household + membership, returns the new row
+  const { data: household, error } = await supabase.rpc("create_household", {
+    p_name: name,
+  });
 
-  if (error || !household) redirect("/onboarding?error=1");
-
-  const { error: memberError } = await supabase
-    .from("household_members")
-    .insert({ household_id: household.id, user_id: user.id });
-
-  if (memberError) redirect("/onboarding?error=1");
+  if (error || !household || household.length === 0)
+    redirect("/onboarding?error=1");
 
   revalidatePath("/", "layout");
   redirect("/");
@@ -44,19 +38,12 @@ export async function joinHousehold(formData: FormData) {
     .toUpperCase();
   if (!inviteCode) redirect("/onboarding?error=kod");
 
-  const { data: household } = await supabase
-    .from("households")
-    .select("id")
-    .eq("invite_code", inviteCode)
-    .single();
+  // atomic RPC: joins by invite code without needing SELECT access first
+  const { data: ok, error } = await supabase.rpc("join_household", {
+    p_invite_code: inviteCode,
+  });
 
-  if (!household) redirect("/onboarding?error=tiada");
-
-  const { error } = await supabase
-    .from("household_members")
-    .insert({ household_id: household.id, user_id: user.id });
-
-  if (error) redirect("/onboarding?error=1");
+  if (error || !ok) redirect("/onboarding?error=tiada");
 
   revalidatePath("/", "layout");
   redirect("/");

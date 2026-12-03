@@ -24,12 +24,15 @@ export default function RecipeCard({ recipe, haveSet }: Props) {
   const total = recipe.ingredients.length;
   const missing = recipe.ingredients.filter((_, i) => !haveFlags[i]);
 
+  const [failed, setFailed] = useState(false);
+
   const addMissing = () => {
     startTransition(async () => {
-      await addMissingToShoppingList(
+      const ok = await addMissingToShoppingList(
         missing.map((m) => ({ name: m.name, quantity: m.quantity }))
       );
-      setAdded(true);
+      if (ok) setAdded(true);
+      else setFailed(true);
     });
   };
 
@@ -85,10 +88,16 @@ export default function RecipeCard({ recipe, haveSet }: Props) {
               disabled={added || isPending}
               onClick={addMissing}
               className={`btn-press flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold ${
-                added ? "bg-success-soft text-success" : "bg-ink text-white"
+                failed
+                  ? "bg-danger-soft text-danger"
+                  : added
+                    ? "bg-success-soft text-success"
+                    : "bg-ink text-white"
               }`}
             >
-              {added ? (
+              {failed ? (
+                "Gagal — cuba semula"
+              ) : added ? (
                 "Ditambah ke senarai belian"
               ) : isPending ? (
                 "Menambah…"

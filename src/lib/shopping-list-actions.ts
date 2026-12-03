@@ -8,14 +8,14 @@ import { normalizeItemName } from "@/lib/types";
 // Server action for the recipe card "Tambah bahan ke senarai" button.
 // Adds missing ingredients to the household's default shopping list with
 // source='recipe'. Existing items with the same name are merged (quantity
-// summed) instead of duplicated.
+// summed) instead of duplicated. Returns false so the UI can show failure.
 export async function addMissingToShoppingList(
   missing: { name: string; quantity: string }[]
-) {
-  if (missing.length === 0) return;
+): Promise<boolean> {
+  if (missing.length === 0) return true;
 
   const household = await getHouseholdForUser();
-  if (!household) return;
+  if (!household) return false;
 
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
@@ -27,7 +27,7 @@ export async function addMissingToShoppingList(
   );
   if (rpcError || !listId) {
     console.error("addMissingToShoppingList: rpc failed", rpcError);
-    return;
+    return false;
   }
 
   // fetch existing names on the list so we merge instead of duplicate
@@ -40,6 +40,7 @@ export async function addMissingToShoppingList(
     (existing ?? []).map((row) => [normalizeItemName(row.name), row])
   );
 
+  let ok = true;
   for (const ing of missing) {
     const normalized = normalizeItemName(ing.name);
     if (normalized === "") continue;
@@ -47,10 +48,14 @@ export async function addMissingToShoppingList(
     const match = existingByName.get(normalized);
     if (match) {
       // merge: bump quantity by 1 (quantity column is numeric)
-      await supabase
+      const { error } = await supabase
         .from("shopping_list_items")
         .update({ quantity: Number(match.quantity) + 1 })
         .eq("id", match.id);
+      if (error) {
+        console.error("addMissingToShoppingList: update", error);
+        ok = false;
+      }
     } else {
       const { error } = await supabase.from("shopping_list_items").insert({
         shopping_list_id: listId,
@@ -60,10 +65,15 @@ export async function addMissingToShoppingList(
         source: "recipe",
         added_by: userId,
       });
-      if (error) console.error("addMissingToShoppingList: insert", error);
-      existingByName.set(normalized, { id: "new", name: normalized, quantity: 1 });
+      if (error) {
+        console.error("addMissingToShoppingList: insert", error);
+        ok = false;
+      } else {
+        existingByName.set(normalized, { id: "new", name: normalized, quantity: 1 });
+      }
     }
   }
 
   revalidatePath("/senarai");
+  return ok;
 }

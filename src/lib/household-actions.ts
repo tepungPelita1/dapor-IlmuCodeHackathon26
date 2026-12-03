@@ -19,8 +19,7 @@ export async function createHousehold(formData: FormData) {
     p_name: name,
   });
 
-  if (error || !household || household.length === 0)
-    redirect("/onboarding?error=1");
+  if (error || !household?.id) redirect("/onboarding?error=1");
 
   revalidatePath("/", "layout");
   redirect("/");

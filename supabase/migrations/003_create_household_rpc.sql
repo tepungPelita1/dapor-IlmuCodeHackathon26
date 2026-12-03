@@ -6,7 +6,7 @@
 -- Run in Supabase SQL Editor. Safe to re-run.
 
 create or replace function public.create_household(p_name text)
-returns table (id uuid, name text, invite_code text)
+returns jsonb
 language plpgsql
 security definer
 set search_path = public
@@ -26,7 +26,7 @@ begin
   insert into public.household_members (household_id, user_id)
   values (v_id, auth.uid());
 
-  return query select v_id, p_name, v_code;
+  return jsonb_build_object('id', v_id, 'name', p_name, 'invite_code', v_code);
 end;
 $$;
 

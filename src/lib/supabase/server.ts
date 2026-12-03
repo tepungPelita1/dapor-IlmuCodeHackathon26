@@ -1,7 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 export async function createClient() {
+  // Supabase auth-js reads Date.now() internally to check token expiry —
+  // that blocks prerendering under cacheComponents. Every call site reads
+  // the user session, so opt the whole client into request-time rendering.
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient(

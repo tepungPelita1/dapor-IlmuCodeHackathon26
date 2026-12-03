@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { logout } from "@/lib/auth-actions";
 import { createHousehold, joinHousehold } from "@/lib/household-actions";
 import { getHouseholdForUser } from "@/lib/household";
@@ -17,18 +16,20 @@ export default async function OnboardingPage({
   const { error } = await searchParams;
 
   return (
-    <main className="flex min-h-dvh flex-col justify-center px-6 py-12">
+    <main className="flex min-h-dvh flex-col justify-center px-5 py-12">
       <div className="mx-auto w-full max-w-sm space-y-8">
         <div>
-          <h1 className="text-2xl font-bold mb-2">Sediakan dapur anda</h1>
-          <p className="text-sm text-neutral-500">
+          <h1 className="mb-2 text-[28px] font-bold leading-[34px]">
+            Sediakan dapur anda
+          </h1>
+          <p className="text-[15px] font-medium leading-[22px] text-ink-2">
             Cipta dapur baru untuk keluarga anda, atau sertai dengan kod
-            jemputan daripada ahli keluarga.
+            jemputan.
           </p>
         </div>
 
         {error ? (
-          <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+          <p className="rounded-md bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
             {error === "tiada"
               ? "Kod jemputan tidak dijumpai."
               : error === "nama"
@@ -40,47 +41,54 @@ export default async function OnboardingPage({
         ) : null}
 
         <form action={createHousehold} className="space-y-4">
-          <h2 className="font-semibold">Cipta dapur baru</h2>
+          <h2 className="text-[18px] font-semibold leading-[24px]">
+            Cipta dapur baru
+          </h2>
           <input
             name="name"
             placeholder="cth. Dapur Keluarga Abu"
             required
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-base bg-white"
+            className="h-12 w-full rounded-md bg-surface px-4 text-[15px] outline-none focus:ring-2 focus:ring-accent"
           />
           <button
             type="submit"
-            className="w-full rounded-lg bg-orange-500 px-4 py-3 font-semibold text-white hover:bg-orange-600"
+            className="btn-press h-[52px] w-full rounded-full bg-ink text-[15px] font-semibold text-white"
           >
             Cipta
           </button>
         </form>
 
-        <div className="flex items-center gap-4 text-xs text-neutral-400">
-          <span className="h-px flex-1 bg-neutral-200" />
+        <div className="flex items-center gap-4 text-[11px] font-semibold text-ink-3">
+          <span className="h-px flex-1 bg-line" />
           ATAU
-          <span className="h-px flex-1 bg-neutral-200" />
+          <span className="h-px flex-1 bg-line" />
         </div>
 
         <form action={joinHousehold} className="space-y-4">
-          <h2 className="font-semibold">Sertai dengan kod</h2>
+          <h2 className="text-[18px] font-semibold leading-[24px]">
+            Masuk kod jemputan
+          </h2>
           <input
             name="invite_code"
             placeholder="cth. A7X2K9"
             required
             maxLength={6}
             autoCapitalize="characters"
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-base bg-white uppercase tracking-widest text-center font-mono"
+            className="h-12 w-full rounded-md bg-surface px-4 text-center font-mono text-[15px] uppercase tracking-widest outline-none focus:ring-2 focus:ring-accent"
           />
           <button
             type="submit"
-            className="w-full rounded-lg border border-orange-500 px-4 py-3 font-semibold text-orange-600 hover:bg-orange-50"
+            className="btn-press h-12 w-full rounded-md bg-surface text-[15px] font-semibold text-ink"
           >
             Sertai
           </button>
         </form>
 
-        <form action={logout} className="text-center text-sm text-neutral-400">
-          <button type="submit" className="hover:text-neutral-600">
+        <form
+          action={logout}
+          className="text-center text-sm font-medium text-ink-3"
+        >
+          <button type="submit" className="hover:text-ink-2">
             Log keluar
           </button>
         </form>

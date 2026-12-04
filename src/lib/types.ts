@@ -31,6 +31,23 @@ export type ShoppingListItem = {
   created_at: string;
 };
 
+export type ParsedReceiptItem = {
+  name: string;
+  quantity: number;
+  unit: string | null;
+  price: number | null;
+};
+
+export type Receipt = {
+  id: string;
+  household_id: string;
+  image_url: string;
+  uploaded_by: string | null;
+  parsed_json: ParsedReceiptItem[] | null;
+  status: "pending" | "reviewed" | "committed" | "failed";
+  created_at: string;
+};
+
 export const SOURCE_LABEL: Record<ShoppingListItem["source"], string> = {
   recipe: "Resepi",
   manual: "Manual",

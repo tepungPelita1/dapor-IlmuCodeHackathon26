@@ -14,17 +14,18 @@ export async function createHousehold(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   if (!name) redirect("/onboarding?error=nama");
 
-  const { data: household, error } = await supabase
+  // RLS "members can read household" hides the row until the membership insert
+  // lands, so we can't chain .select() on the household insert — generate the id
+  // ourselves and skip reading it back.
+  const householdId = crypto.randomUUID();
+  const { error } = await supabase
     .from("households")
-    .insert({ name })
-    .select("id")
-    .single();
-
-  if (error || !household) redirect("/onboarding?error=1");
+    .insert({ id: householdId, name });
+  if (error) redirect("/onboarding?error=1");
 
   const { error: memberError } = await supabase
     .from("household_members")
-    .insert({ household_id: household.id, user_id: user.id });
+    .insert({ household_id: householdId, user_id: user.id });
 
   if (memberError) redirect("/onboarding?error=1");
 
@@ -44,19 +45,20 @@ export async function joinHousehold(formData: FormData) {
     .toUpperCase();
   if (!inviteCode) redirect("/onboarding?error=kod");
 
-  const { data: household } = await supabase
-    .from("households")
-    .select("id")
-    .eq("invite_code", inviteCode)
-    .single();
+  // Joiners aren't members yet, so RLS hides the household row from a plain
+  // select — read the id through the invite code without fetching the row.
+  const { data: householdId, error } = await supabase.rpc(
+    "get_household_id_by_invite_code",
+    { p_invite_code: inviteCode }
+  );
 
-  if (!household) redirect("/onboarding?error=tiada");
+  if (error || !householdId) redirect("/onboarding?error=tiada");
 
-  const { error } = await supabase
+  const { error: memberError } = await supabase
     .from("household_members")
-    .insert({ household_id: household.id, user_id: user.id });
+    .insert({ household_id: householdId, user_id: user.id });
 
-  if (error) redirect("/onboarding?error=1");
+  if (memberError) redirect("/onboarding?error=1");
 
   revalidatePath("/", "layout");
   redirect("/");

@@ -1,17 +1,26 @@
-// Owner: Iffat (feat/scan-receipt)
-// Upload gambar → POST /api/scan-receipt → skrin review → commit ke inventori.
-export default function ScanPage() {
+import { requireHousehold } from "@/lib/household";
+import ReceiptScanner from "./components/ReceiptScanner";
+import BottomNav from "../components/BottomNav";
+
+// reads the auth session and household — dynamic by nature
+export const instant = false;
+
+export default async function ScanPage() {
+  const household = await requireHousehold();
+
   return (
     <div className="flex min-h-dvh flex-col">
-      <main className="flex-1 px-4 pt-6">
-        <div className="mx-auto max-w-lg">
-          <h1 className="text-xl font-bold mb-2">Imbas resit</h1>
+      <main className="flex-1 px-4 pt-6 pb-6">
+        <div className="mx-auto max-w-lg space-y-4">
+          <h1 className="text-xl font-bold">Imbas resit</h1>
           <p className="text-sm text-neutral-400">
-            Belum siap — Iffat bina di sini (branch{" "}
-            <code>feat/scan-receipt</code>).
+            Ambil gambar resit belian — barang akan dikesan secara automatik untuk
+            disemak sebelum masuk inventori.
           </p>
+          <ReceiptScanner householdId={household.id} />
         </div>
       </main>
+      <BottomNav />
     </div>
   );
 }

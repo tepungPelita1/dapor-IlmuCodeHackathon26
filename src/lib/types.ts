@@ -54,6 +54,21 @@ export const SOURCE_LABEL: Record<ShoppingListItem["source"], string> = {
   prediction: "Ramalan",
 };
 
+/** One ingredient line of a suggested recipe. */
+export type RecipeIngredient = {
+  name: string;
+  quantity: string;
+};
+
+/** Recipe suggestion returned by POST /api/suggest-recipes. */
+export type RecipeSuggestion = {
+  title: string;
+  minutes: number;
+  servings: number;
+  ingredients: RecipeIngredient[];
+  steps: string[];
+};
+
 /** Normalize item names so the same product merges consistently. */
 export function normalizeItemName(name: string): string {
   return name.trim().toLowerCase();

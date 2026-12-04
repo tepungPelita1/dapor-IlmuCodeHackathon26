@@ -14,20 +14,12 @@ export async function createHousehold(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   if (!name) redirect("/onboarding?error=nama");
 
-  // RLS "members can read household" hides the row until the membership insert
-  // lands, so we can't chain .select() on the household insert — generate the id
-  // ourselves and skip reading it back.
-  const householdId = crypto.randomUUID();
-  const { error } = await supabase
-    .from("households")
-    .insert({ id: householdId, name });
-  if (error) redirect("/onboarding?error=1");
+  // atomic RPC: inserts household + membership, returns the new row
+  const { data: household, error } = await supabase.rpc("create_household", {
+    p_name: name,
+  });
 
-  const { error: memberError } = await supabase
-    .from("household_members")
-    .insert({ household_id: householdId, user_id: user.id });
-
-  if (memberError) redirect("/onboarding?error=1");
+  if (error || !household?.id) redirect("/onboarding?error=1");
 
   revalidatePath("/", "layout");
   redirect("/");
@@ -45,20 +37,12 @@ export async function joinHousehold(formData: FormData) {
     .toUpperCase();
   if (!inviteCode) redirect("/onboarding?error=kod");
 
-  // Joiners aren't members yet, so RLS hides the household row from a plain
-  // select — read the id through the invite code without fetching the row.
-  const { data: householdId, error } = await supabase.rpc(
-    "get_household_id_by_invite_code",
-    { p_invite_code: inviteCode }
-  );
+  // atomic RPC: joins by invite code without needing SELECT access first
+  const { data: ok, error } = await supabase.rpc("join_household", {
+    p_invite_code: inviteCode,
+  });
 
-  if (error || !householdId) redirect("/onboarding?error=tiada");
-
-  const { error: memberError } = await supabase
-    .from("household_members")
-    .insert({ household_id: householdId, user_id: user.id });
-
-  if (memberError) redirect("/onboarding?error=1");
+  if (error || !ok) redirect("/onboarding?error=tiada");
 
   revalidatePath("/", "layout");
   redirect("/");

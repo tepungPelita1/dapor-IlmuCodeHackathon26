@@ -2,19 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  ChefHat,
-  ClipboardList,
-  Home,
-  ScanLine,
-  Settings,
-} from "lucide-react";
+import { ChefHat, ClipboardList, Home, ScanLine, Settings } from "lucide-react";
 
 // Bottom nav "liquid glass" per dashboard-mockup.html (Material 3 pattern):
-// 4 destinasi dengan pil olive-light pada tab aktif + FAB Imbas di tengah.
+// 4 destinasi dengan pil putih pada tab aktif + FAB Imbas di tengah.
 // Dipaparkan pada semua saiz skrin — app ini mobile-first (PWA).
+// "Utama" merangkumi dashboard (/) dan inventori penuh (/inventori).
 const TABS = [
-  { href: "/", label: "Inventori", Icon: Home },
+  { href: "/", label: "Utama", Icon: Home },
   { href: "/senarai", label: "Senarai", Icon: ClipboardList },
   { href: "/scan", label: "Imbas", Icon: ScanLine }, // rendered as center FAB
   { href: "/resepi", label: "Resepi", Icon: ChefHat },
@@ -27,7 +22,9 @@ export default function BottomNav() {
   const others = TABS.filter((t) => t.href !== "/scan");
 
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+    href === "/"
+      ? pathname === "/" || pathname.startsWith("/inventori")
+      : pathname.startsWith(href);
 
   const tab = (t: (typeof TABS)[number]) => {
     const active = isActive(t.href);
@@ -50,9 +47,7 @@ export default function BottomNav() {
         </span>
         <span
           className={`text-[10px] leading-[12px] ${
-            active
-              ? "font-extrabold text-ink"
-              : "font-semibold text-ink-3"
+            active ? "font-extrabold text-ink" : "font-semibold text-ink-3"
           }`}
         >
           {t.label}
@@ -64,10 +59,7 @@ export default function BottomNav() {
   return (
     <>
       {/* Liquid Glass SVG distortion filter (Chromium; fallback frosted glass) */}
-      <svg
-        aria-hidden="true"
-        className="absolute h-0 w-0 overflow-hidden"
-      >
+      <svg aria-hidden="true" className="absolute h-0 w-0 overflow-hidden">
         <filter id="liquid-glass" x="-10%" y="-10%" width="120%" height="120%">
           <feTurbulence
             type="fractalNoise"

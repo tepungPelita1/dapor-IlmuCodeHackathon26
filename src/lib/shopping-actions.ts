@@ -7,11 +7,10 @@ import { requireHousehold } from "@/lib/household";
 import { normalizeItemName, type ShoppingListItem } from "@/lib/types";
 
 export type ShoppingActionResult =
-  | { ok: true; item?: ShoppingListItem }
-  | { ok: false; error: string };
+  { ok: true; item?: ShoppingListItem } | { ok: false; error: string };
 
 export async function addShoppingItem(
-  formData: FormData
+  formData: FormData,
 ): Promise<ShoppingActionResult> {
   const household = await requireHousehold();
   const supabase = await createClient();
@@ -31,7 +30,7 @@ export async function addShoppingItem(
 
   const { data: listId, error: listError } = await supabase.rpc(
     "get_or_create_shopping_list",
-    { p_household_id: household.id }
+    { p_household_id: household.id },
   );
   if (listError || !listId) {
     return { ok: false, error: "Senarai belian tidak dapat dibuka." };
@@ -59,14 +58,65 @@ export async function addShoppingItem(
 }
 
 export async function toggleShoppingItem(
-  formData: FormData
+  formData: FormData,
 ): Promise<ShoppingActionResult> {
-  await requireHousehold();
+  const household = await requireHousehold();
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const id = String(formData.get("id") ?? "");
   const isCompleted = String(formData.get("completed") ?? "") === "true";
   if (!id) return { ok: false, error: "Barang tidak dijumpai." };
+
+  // Ticking an item as bought merges it into the household inventory
+  // (new item, or quantity added to an existing one). One-way: un-ticking
+  // does not undo the stock.
+  if (isCompleted) {
+    const { data: row } = await supabase
+      .from("shopping_list_items")
+      .select("name, quantity, unit")
+      .eq("id", id)
+      .single();
+
+    const listItem = row as {
+      name: string;
+      quantity: number;
+      unit: string | null;
+    } | null;
+
+    if (listItem) {
+      const name = normalizeItemName(listItem.name);
+      const { data: existing } = await supabase
+        .from("items")
+        .select("id, quantity, unit")
+        .eq("household_id", household.id)
+        .ilike("name", name)
+        .maybeSingle();
+
+      if (existing) {
+        await supabase
+          .from("items")
+          .update({
+            quantity: existing.quantity + listItem.quantity,
+            unit: listItem.unit ?? existing.unit,
+            last_purchased_at: new Date().toISOString(),
+          })
+          .eq("id", (existing as { id: string }).id);
+      } else {
+        await supabase.from("items").insert({
+          household_id: household.id,
+          name,
+          quantity: listItem.quantity,
+          unit: listItem.unit,
+          last_purchased_at: new Date().toISOString(),
+          created_by: user.id,
+        });
+      }
+    }
+  }
 
   const { error } = await supabase
     .from("shopping_list_items")
@@ -76,11 +126,13 @@ export async function toggleShoppingItem(
   if (error) return { ok: false, error: "Gagal mengemas kini barang." };
 
   revalidatePath("/senarai");
+  revalidatePath("/inventori");
+  revalidatePath("/");
   return { ok: true };
 }
 
 export async function deleteShoppingItem(
-  formData: FormData
+  formData: FormData,
 ): Promise<ShoppingActionResult> {
   await requireHousehold();
   const supabase = await createClient();

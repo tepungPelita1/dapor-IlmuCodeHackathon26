@@ -126,10 +126,38 @@ function place(cardSelector: string): Placed[] {
 
     taken.push({ x: best.x, y: best.y, r: radius });
 
+    // Guarantee visibility: when the card fills the viewport (short
+    // screens), a chosen position can land inside the opaque card and the
+    // item disappears. Nudge such positions to the nearest card edge so
+    // the item peeks out from behind the card instead.
+    let { x, y } = best;
+    if (card) {
+      const inside =
+        x > card.left && x < card.right && y > card.top && y < card.bottom;
+      if (inside) {
+        const dl = x - card.left;
+        const dr = card.right - x;
+        const dt = y - card.top;
+        const db = card.bottom - y;
+        const PEEK = 18; // center sits this far outside the card edge
+        const min = Math.min(dl, dr, dt, db);
+        if (min === dl) x = card.left - PEEK;
+        else if (min === dr) x = card.right + PEEK;
+        else if (min === dt) y = card.top - PEEK;
+        else y = card.bottom + PEEK;
+      }
+    }
+
+    // keep a decent slice of the item on screen even at the viewport edge
+    const minX = Math.min(item.w * 0.3, vw / 2);
+    const minY = Math.min(item.h * 0.3, vh / 2);
+    x = Math.min(Math.max(x, minX), vw - minX);
+    y = Math.min(Math.max(y, minY), vh - minY);
+
     return {
       item,
-      x: best.x,
-      y: best.y,
+      x,
+      y,
       rotate: Math.random() * 24 - 12,
       scale: 0.85 + Math.random() * 0.3,
       duration: 5 + Math.random() * 3,
@@ -197,6 +225,10 @@ export default function FoodDecor({
           className="food-float"
           style={{
             position: "absolute",
+            // fixed size so Tailwind's img max-width:100% can't shrink
+            // the item to the space left of the viewport edge
+            width: `${p.item.w}px`,
+            height: `${p.item.h}px`,
             left: `${p.x}px`,
             top: `${p.y}px`,
             transform: `translate(-50%, -50%) rotate(${p.rotate}deg) scale(${p.scale})`,

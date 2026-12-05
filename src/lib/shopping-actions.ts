@@ -9,6 +9,8 @@ import { normalizeItemName, type ShoppingListItem } from "@/lib/types";
 export type ShoppingActionResult =
   { ok: true; item?: ShoppingListItem } | { ok: false; error: string };
 
+const PRICE_MIGRATION_CODES = new Set(["42703", "PGRST204"]);
+
 export async function addShoppingItem(
   formData: FormData,
 ): Promise<ShoppingActionResult> {
@@ -28,6 +30,14 @@ export async function addShoppingItem(
   const unitRaw = String(formData.get("unit") ?? "").trim();
   const unit = unitRaw || null;
 
+  const priceRaw = String(formData.get("price") ?? "")
+    .trim()
+    .replace(",", ".");
+  const price =
+    priceRaw !== "" && Number.isFinite(Number(priceRaw))
+      ? Number(priceRaw)
+      : null;
+
   const { data: listId, error: listError } = await supabase.rpc(
     "get_or_create_shopping_list",
     { p_household_id: household.id },
@@ -36,18 +46,33 @@ export async function addShoppingItem(
     return { ok: false, error: "Senarai belian tidak dapat dibuka." };
   }
 
-  const { data, error } = await supabase
+  const payload: Record<string, unknown> = {
+    shopping_list_id: listId as string,
+    name,
+    quantity,
+    unit,
+    source: "manual",
+    added_by: user.id,
+    ...(price != null ? { price } : {}),
+  };
+
+  // The price column only exists after migration 004 — if the migration
+  // has not been applied yet, retry without it so adding still works.
+  let { data, error } = (await supabase
     .from("shopping_list_items")
-    .insert({
-      shopping_list_id: listId as string,
-      name,
-      quantity,
-      unit,
-      source: "manual",
-      added_by: user.id,
-    })
+    .insert(payload)
     .select()
-    .single();
+    .single()) as { data: unknown; error: { code?: string } | null };
+
+  if (error && PRICE_MIGRATION_CODES.has(error.code ?? "")) {
+    const rest = { ...payload };
+    delete rest.price;
+    ({ data, error } = (await supabase
+      .from("shopping_list_items")
+      .insert(rest)
+      .select()
+      .single()) as { data: unknown; error: { code?: string } | null });
+  }
 
   if (error || !data) {
     return { ok: false, error: "Gagal menambah barang. Cuba lagi." };
@@ -77,7 +102,7 @@ export async function toggleShoppingItem(
   if (isCompleted) {
     const { data: row } = await supabase
       .from("shopping_list_items")
-      .select("name, quantity, unit")
+      .select("name, quantity, unit, price")
       .eq("id", id)
       .single();
 
@@ -85,34 +110,39 @@ export async function toggleShoppingItem(
       name: string;
       quantity: number;
       unit: string | null;
+      price: number | null;
     } | null;
 
     if (listItem) {
       const name = normalizeItemName(listItem.name);
       const { data: existing } = await supabase
         .from("items")
-        .select("id, quantity, unit")
+        .select("id, quantity, unit, price")
         .eq("household_id", household.id)
         .ilike("name", name)
         .maybeSingle();
 
+      const inventoryRow = {
+        quantity: existing
+          ? existing.quantity + listItem.quantity
+          : listItem.quantity,
+        unit: listItem.unit ?? existing?.unit ?? null,
+        // harga terkini yang dibayar menggantikan harga lama (jika ada)
+        price: listItem.price ?? existing?.price ?? null,
+        last_purchased_at: new Date().toISOString(),
+      };
+
       if (existing) {
         await supabase
           .from("items")
-          .update({
-            quantity: existing.quantity + listItem.quantity,
-            unit: listItem.unit ?? existing.unit,
-            last_purchased_at: new Date().toISOString(),
-          })
+          .update(inventoryRow)
           .eq("id", (existing as { id: string }).id);
       } else {
         await supabase.from("items").insert({
           household_id: household.id,
           name,
-          quantity: listItem.quantity,
-          unit: listItem.unit,
-          last_purchased_at: new Date().toISOString(),
           created_by: user.id,
+          ...inventoryRow,
         });
       }
     }

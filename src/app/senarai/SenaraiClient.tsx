@@ -44,9 +44,9 @@ function sortItems(items: ShoppingListItem[]) {
 
 function quantityLabel(item: ShoppingListItem) {
   const quantity = Number(item.quantity);
-  return `${Number.isFinite(quantity) ? quantity : 1}${
-    item.unit ? ` ${item.unit}` : ""
-  }`;
+  const unit = item.unit ? ` ${item.unit}` : "";
+  const price = item.price != null ? ` · RM${item.price.toFixed(2)}` : "";
+  return `${Number.isFinite(quantity) ? quantity : 1}${unit}${price}`;
 }
 
 function AddSubmitButton() {
@@ -120,16 +120,12 @@ function ItemRow({ item, fresh, onToggle, onDelete }: RowProps) {
   );
 }
 
-export default function SenaraiClient({
-  listId,
-  initialItems,
-  userId,
-}: Props) {
+export default function SenaraiClient({ listId, initialItems, userId }: Props) {
   const supabase = useMemo(() => createClient(), []);
   const [items, setItems] = useState(() => sortItems(initialItems));
   const [fresh, setFresh] = useState<Record<string, true>>({});
   const [status, setStatus] = useState<"connecting" | "live" | "polling">(
-    "connecting"
+    "connecting",
   );
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -173,7 +169,7 @@ export default function SenaraiClient({
       });
       if (highlight) markFresh([row.id]);
     },
-    [markFresh]
+    [markFresh],
   );
 
   const applyUpdate = useCallback((row: ShoppingListItem) => {
@@ -226,7 +222,7 @@ export default function SenaraiClient({
         () => {
           void poll();
         },
-        mode === "fast" ? POLL_FAST_MS : POLL_SLOW_MS
+        mode === "fast" ? POLL_FAST_MS : POLL_SLOW_MS,
       );
       if (mode === "fast") {
         setStatus("polling");
@@ -248,7 +244,7 @@ export default function SenaraiClient({
           const row = payload.new as ShoppingListItem;
           knownIds.current.add(row.id);
           applyInsert(row, row.added_by !== userId);
-        }
+        },
       )
       .on(
         "postgres_changes",
@@ -260,7 +256,7 @@ export default function SenaraiClient({
         },
         (payload) => {
           applyUpdate(payload.new as ShoppingListItem);
-        }
+        },
       )
       .on(
         "postgres_changes",
@@ -274,7 +270,7 @@ export default function SenaraiClient({
           if (!old.id) return;
           knownIds.current.delete(old.id);
           applyDelete(old.id);
-        }
+        },
       )
       .subscribe((state) => {
         if (stopped) return;
@@ -311,7 +307,15 @@ export default function SenaraiClient({
       document.removeEventListener("visibilitychange", onVisibility);
       void supabase.removeChannel(channel);
     };
-  }, [applyDelete, applyInsert, applyUpdate, listId, markFresh, supabase, userId]);
+  }, [
+    applyDelete,
+    applyInsert,
+    applyUpdate,
+    listId,
+    markFresh,
+    supabase,
+    userId,
+  ]);
 
   // Close the sheet with Escape.
   useEffect(() => {
@@ -604,6 +608,18 @@ export default function SenaraiClient({
                   />
                 </label>
               </div>
+              <label className="block">
+                <span className="mb-1 block text-[13px] font-medium text-ink-2">
+                  Harga (RM)
+                </span>
+                <input
+                  name="price"
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="cth. 3.50 — ikut harga pasar"
+                  className="h-12 w-full rounded-md bg-surface px-4 text-[15px] font-medium tabular-nums outline-none focus:ring-2 focus:ring-accent"
+                />
+              </label>
               <AddSubmitButton />
             </form>
           </div>

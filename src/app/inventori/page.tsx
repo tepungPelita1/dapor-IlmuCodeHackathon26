@@ -1,11 +1,11 @@
 // Inventori penuh — semua barang dapur (dah pindah dari halaman utama;
 // halaman utama sekarang dashboard ringkasan).
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { requireHousehold } from "@/lib/household";
-import { logout } from "@/lib/auth-actions";
 import { deleteItem, updateItemQuantity } from "@/lib/inventory-actions";
 import { CATEGORIES, categorize } from "@/lib/categories";
-import { LogOut } from "lucide-react";
 import AddItemForm from "../components/AddItemForm";
 import AppShell from "../components/AppShell";
 import type { Item } from "@/lib/types";
@@ -29,11 +29,22 @@ export default async function InventoriPage() {
     <AppShell>
       <div className="space-y-7">
         <header className="flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-semibold leading-[14px] text-ink-3">
-              {household.name}
-            </p>
-            <h1 className="text-[22px] font-bold leading-[28px]">Inventori</h1>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              aria-label="Kembali ke Utama"
+              className="btn-press flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-soft"
+            >
+              <ChevronLeft size={22} strokeWidth={2} className="text-ink" />
+            </Link>
+            <div>
+              <p className="text-[11px] font-semibold leading-[14px] text-ink-3">
+                {household.name}
+              </p>
+              <h1 className="text-[22px] font-bold leading-[28px]">
+                Inventori
+              </h1>
+            </div>
           </div>
           <div className="rounded-sm bg-surface px-3 py-2 text-right">
             <p className="text-[11px] font-semibold leading-[14px] text-ink-3">
@@ -167,16 +178,6 @@ export default async function InventoriPage() {
             </section>
           </>
         )}
-
-        <form action={logout} className="pt-2">
-          <button
-            type="submit"
-            className="btn-press mx-auto flex h-12 w-full max-w-xs items-center justify-center gap-2 rounded-full bg-danger-soft text-[15px] font-semibold text-danger"
-          >
-            <LogOut size={18} strokeWidth={1.75} aria-hidden />
-            Log keluar
-          </button>
-        </form>
       </div>
     </AppShell>
   );

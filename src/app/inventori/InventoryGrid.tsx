@@ -8,7 +8,7 @@ import type { Item } from "@/lib/types";
 
 // Grid inventori dengan carian + tapis kategori (gaya templat grocery app):
 // bar carian pil, chip kategori boleh skrol, kad produk dengan tile pastel
-// ilustrasi, harga tebal dan stepper bulat.
+// ilustrasi, harga tebal dan stepper kuantiti boleh edit.
 
 type Chip = { slug: string | null; emoji: string; label: string };
 
@@ -20,6 +20,102 @@ const CHIPS: Chip[] = [
     label: c.label,
   })),
 ];
+
+function ItemCard({ item }: { item: Item }) {
+  // draft = kuantiti yang sedang diedit; null bila tiada suntingan
+  const [draft, setDraft] = useState<number | null>(null);
+  const qty = draft ?? item.quantity;
+
+  // clear the draft once the server value catches up with it
+  if (draft !== null && draft === item.quantity) setDraft(null);
+
+  const apply = async (next: number) => {
+    const clamped = Math.max(next, 0);
+    setDraft(clamped);
+    const formData = new FormData();
+    formData.set("id", item.id);
+    formData.set("quantity", String(clamped));
+    await updateItemQuantity(formData);
+  };
+
+  const commit = () => {
+    if (draft !== null && draft !== item.quantity) void apply(draft);
+  };
+
+  return (
+    <li className="relative flex flex-col rounded-lg bg-white p-3 shadow-card">
+      <form action={deleteItem} className="absolute right-1.5 top-1.5">
+        <input type="hidden" name="id" value={item.id} />
+        <button
+          type="submit"
+          aria-label={`Padam ${item.name}`}
+          className="btn-press flex h-7 w-7 items-center justify-center rounded-full text-ink-3 hover:text-danger"
+        >
+          ✕
+        </button>
+      </form>
+
+      <div
+        className={`mb-2 flex h-16 items-center justify-center rounded-xl ${
+          CATEGORIES.find((c) => c.slug === categorize(item.name))?.tile ??
+          "bg-surface"
+        }`}
+      >
+        <span className="text-3xl leading-none" aria-hidden>
+          {CATEGORIES.find((c) => c.slug === categorize(item.name))?.emoji ??
+            "🧺"}
+        </span>
+      </div>
+
+      <p className="truncate pr-6 text-[15px] font-bold capitalize">
+        {item.name}
+      </p>
+      <p className="text-[12px] font-medium leading-[16px] text-ink-3">
+        {item.unit ?? "unit"}
+      </p>
+
+      <div className="mt-2">
+        <p className="text-[15px] font-extrabold">
+          {item.price != null ? `RM${(item.price * qty).toFixed(2)}` : "—"}
+        </p>
+        <div className="mt-2 flex items-center justify-between rounded-full bg-surface p-1">
+          <button
+            type="button"
+            onClick={() => void apply(qty - 1)}
+            aria-label={`Kurangkan ${item.name}`}
+            className="btn-press flex h-8 w-8 items-center justify-center rounded-full bg-white text-base font-bold text-ink shadow-soft"
+          >
+            −
+          </button>
+          <input
+            type="text"
+            inputMode="numeric"
+            value={qty}
+            onChange={(event) => {
+              const digits = event.target.value.replace(/\D/g, "");
+              setDraft(digits === "" ? 0 : parseInt(digits, 10));
+            }}
+            onBlur={commit}
+            onKeyDown={(event) => {
+              if (event.key === "Enter")
+                (event.target as HTMLInputElement).blur();
+            }}
+            aria-label={`Kuantiti ${item.name}`}
+            className="h-8 min-w-0 flex-1 bg-transparent text-center text-sm font-bold tabular-nums outline-none"
+          />
+          <button
+            type="button"
+            onClick={() => void apply(qty + 1)}
+            aria-label={`Tambah kuantiti ${item.name}`}
+            className="btn-press flex h-8 w-8 items-center justify-center rounded-full bg-ink text-base font-bold text-white"
+          >
+            +
+          </button>
+        </div>
+      </div>
+    </li>
+  );
+}
 
 export default function InventoryGrid({ items }: { items: Item[] }) {
   const [query, setQuery] = useState("");
@@ -104,86 +200,9 @@ export default function InventoryGrid({ items }: { items: Item[] }) {
         </div>
       ) : (
         <ul className="grid grid-cols-2 gap-3">
-          {filtered.map((item) => {
-            const cat = CATEGORIES.find(
-              (c) => c.slug === categorize(item.name),
-            );
-            return (
-              <li
-                key={item.id}
-                className="relative flex flex-col rounded-lg bg-white p-3 shadow-card"
-              >
-                <form
-                  action={deleteItem}
-                  className="absolute right-1.5 top-1.5"
-                >
-                  <input type="hidden" name="id" value={item.id} />
-                  <button
-                    type="submit"
-                    aria-label={`Padam ${item.name}`}
-                    className="btn-press flex h-7 w-7 items-center justify-center rounded-full text-ink-3 hover:text-danger"
-                  >
-                    ✕
-                  </button>
-                </form>
-
-                <div
-                  className={`mb-2 flex h-16 items-center justify-center rounded-xl ${
-                    cat?.tile ?? "bg-surface"
-                  }`}
-                >
-                  <span className="text-3xl leading-none" aria-hidden>
-                    {cat?.emoji ?? "🧺"}
-                  </span>
-                </div>
-
-                <p className="truncate pr-6 text-[15px] font-bold capitalize">
-                  {item.name}
-                </p>
-                <p className="text-[12px] font-medium leading-[16px] text-ink-3">
-                  {item.quantity} {item.unit ?? "unit"}
-                </p>
-
-                <div className="mt-2 flex items-center justify-between">
-                  <p className="text-[15px] font-extrabold">
-                    {item.price != null
-                      ? `RM${(item.price * item.quantity).toFixed(2)}`
-                      : "—"}
-                  </p>
-                  <form action={updateItemQuantity}>
-                    <input type="hidden" name="id" value={item.id} />
-                    <input
-                      type="hidden"
-                      name="quantity"
-                      value={item.quantity - 1}
-                    />
-                    <button
-                      type="submit"
-                      aria-label={`Kurangkan ${item.name}`}
-                      className="btn-press flex h-8 w-8 items-center justify-center rounded-full bg-surface text-base font-bold text-ink"
-                    >
-                      −
-                    </button>
-                  </form>
-                </div>
-
-                <form action={updateItemQuantity} className="mt-2">
-                  <input type="hidden" name="id" value={item.id} />
-                  <input
-                    type="hidden"
-                    name="quantity"
-                    value={item.quantity + 1}
-                  />
-                  <button
-                    type="submit"
-                    className="btn-press flex h-9 w-full items-center justify-center rounded-full bg-ink text-[13px] font-bold text-white"
-                  >
-                    + Tambah 1
-                  </button>
-                </form>
-              </li>
-            );
-          })}
+          {filtered.map((item) => (
+            <ItemCard key={item.id} item={item} />
+          ))}
         </ul>
       )}
     </div>

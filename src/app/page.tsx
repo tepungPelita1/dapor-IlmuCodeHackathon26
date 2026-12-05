@@ -11,6 +11,7 @@ import {
   Bell,
   ChefHat,
   ChevronRight,
+  ClipboardList,
   Package,
   TriangleAlert,
 } from "lucide-react";
@@ -93,18 +94,22 @@ export default async function DashboardPage() {
   const list = (items ?? []) as Item[];
   const memberCount = members?.length ?? 1;
 
-  // pending shopping list items (badge on the bell)
+  // pending shopping list items (banner + badge on the bell)
   const { data: listId } = await supabase.rpc("get_or_create_shopping_list", {
     p_household_id: household.id,
   });
   let pending = 0;
+  let pendingNames: string[] = [];
   if (listId) {
-    const { count } = await supabase
+    const { data: pendingItems } = await supabase
       .from("shopping_list_items")
-      .select("id", { count: "exact", head: true })
+      .select("name, is_completed")
       .eq("shopping_list_id", listId as string)
-      .eq("is_completed", false);
-    pending = count ?? 0;
+      .eq("is_completed", false)
+      .order("created_at", { ascending: false });
+    const rows = (pendingItems ?? []) as { name: string }[];
+    pending = rows.length;
+    pendingNames = rows.slice(0, 3).map((row) => row.name);
   }
 
   // belanja bulan ini
@@ -179,6 +184,34 @@ export default async function DashboardPage() {
             ) : null}
           </Link>
         </header>
+
+        {/* banner senarai belian — gradien olive (kad ringkasan) */}
+        <Link
+          href="/senarai"
+          className="btn-press block rounded-2xl bg-gradient-to-br from-olive to-ink p-4 text-white shadow-card"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-white/80">
+                Senarai Belian
+              </p>
+              <p className="mt-1 text-2xl font-extrabold leading-[30px]">
+                {pending}{" "}
+                <span className="text-sm font-semibold text-white/80">
+                  barang
+                </span>
+              </p>
+              <p className="mt-1 truncate text-[11px] font-medium text-white/80">
+                {pendingNames.length
+                  ? pendingNames.join(" · ")
+                  : "Semua dah dibeli — cantik!"}
+              </p>
+            </div>
+            <div className="shrink-0 rounded-xl bg-white/15 p-2.5">
+              <ClipboardList size={22} className="text-white" aria-hidden />
+            </div>
+          </div>
+        </Link>
 
         {/* kad statistik */}
         <div className="grid grid-cols-2 gap-3">

@@ -62,7 +62,9 @@ body {
    Refraction via SVG displacement filter (Chromium); frosted-glass
    fallback for other browsers (first declaration wins when url() is invalid). */
 .liquid-glass {
-  position: relative;
+  /* NOTE: no `position` here — a plain (unlayered) declaration would
+     override Tailwind's `fixed` utility (utilities live in a cascade
+     layer). The nav is position:fixed, which also anchors ::below. */
   background: rgb(255 255 255 / .55);
   backdrop-filter: blur(12px) saturate(1.6);
   backdrop-filter: url(#liquid-glass) blur(12px) saturate(1.6);

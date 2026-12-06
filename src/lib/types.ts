@@ -28,8 +28,6 @@ export type ShoppingListItem = {
   source: "recipe" | "manual" | "prediction";
   added_by: string | null;
   is_completed: boolean;
-  // wujud selepas migrasi 004_shopping_list_price
-  price?: number | null;
   created_at: string;
 };
 

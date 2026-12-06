@@ -9,8 +9,6 @@ import { normalizeItemName, type ShoppingListItem } from "@/lib/types";
 export type ShoppingActionResult =
   { ok: true; item?: ShoppingListItem } | { ok: false; error: string };
 
-const PRICE_MIGRATION_CODES = new Set(["42703", "PGRST204"]);
-
 export async function addShoppingItem(
   formData: FormData,
 ): Promise<ShoppingActionResult> {
@@ -30,14 +28,6 @@ export async function addShoppingItem(
   const unitRaw = String(formData.get("unit") ?? "").trim();
   const unit = unitRaw || null;
 
-  const priceRaw = String(formData.get("price") ?? "")
-    .trim()
-    .replace(",", ".");
-  const price =
-    priceRaw !== "" && Number.isFinite(Number(priceRaw))
-      ? Number(priceRaw)
-      : null;
-
   const { data: listId, error: listError } = await supabase.rpc(
     "get_or_create_shopping_list",
     { p_household_id: household.id },
@@ -46,33 +36,18 @@ export async function addShoppingItem(
     return { ok: false, error: "Senarai belian tidak dapat dibuka." };
   }
 
-  const payload: Record<string, unknown> = {
-    shopping_list_id: listId as string,
-    name,
-    quantity,
-    unit,
-    source: "manual",
-    added_by: user.id,
-    ...(price != null ? { price } : {}),
-  };
-
-  // The price column only exists after migration 004 — if the migration
-  // has not been applied yet, retry without it so adding still works.
-  let { data, error } = (await supabase
+  const { data, error } = await supabase
     .from("shopping_list_items")
-    .insert(payload)
+    .insert({
+      shopping_list_id: listId as string,
+      name,
+      quantity,
+      unit,
+      source: "manual",
+      added_by: user.id,
+    })
     .select()
-    .single()) as { data: unknown; error: { code?: string } | null };
-
-  if (error && PRICE_MIGRATION_CODES.has(error.code ?? "")) {
-    const rest = { ...payload };
-    delete rest.price;
-    ({ data, error } = (await supabase
-      .from("shopping_list_items")
-      .insert(rest)
-      .select()
-      .single()) as { data: unknown; error: { code?: string } | null });
-  }
+    .single();
 
   if (error || !data) {
     return { ok: false, error: "Gagal menambah barang. Cuba lagi." };
@@ -85,68 +60,12 @@ export async function addShoppingItem(
 export async function toggleShoppingItem(
   formData: FormData,
 ): Promise<ShoppingActionResult> {
-  const household = await requireHousehold();
+  await requireHousehold();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
 
   const id = String(formData.get("id") ?? "");
   const isCompleted = String(formData.get("completed") ?? "") === "true";
   if (!id) return { ok: false, error: "Barang tidak dijumpai." };
-
-  // Ticking an item as bought merges it into the household inventory
-  // (new item, or quantity added to an existing one). One-way: un-ticking
-  // does not undo the stock.
-  if (isCompleted) {
-    const { data: row } = await supabase
-      .from("shopping_list_items")
-      .select("name, quantity, unit, price")
-      .eq("id", id)
-      .single();
-
-    const listItem = row as {
-      name: string;
-      quantity: number;
-      unit: string | null;
-      price: number | null;
-    } | null;
-
-    if (listItem) {
-      const name = normalizeItemName(listItem.name);
-      const { data: existing } = await supabase
-        .from("items")
-        .select("id, quantity, unit, price")
-        .eq("household_id", household.id)
-        .ilike("name", name)
-        .maybeSingle();
-
-      const inventoryRow = {
-        quantity: existing
-          ? existing.quantity + listItem.quantity
-          : listItem.quantity,
-        unit: listItem.unit ?? existing?.unit ?? null,
-        // harga terkini yang dibayar menggantikan harga lama (jika ada)
-        price: listItem.price ?? existing?.price ?? null,
-        last_purchased_at: new Date().toISOString(),
-      };
-
-      if (existing) {
-        await supabase
-          .from("items")
-          .update(inventoryRow)
-          .eq("id", (existing as { id: string }).id);
-      } else {
-        await supabase.from("items").insert({
-          household_id: household.id,
-          name,
-          created_by: user.id,
-          ...inventoryRow,
-        });
-      }
-    }
-  }
 
   const { error } = await supabase
     .from("shopping_list_items")
@@ -154,6 +73,97 @@ export async function toggleShoppingItem(
     .eq("id", id);
 
   if (error) return { ok: false, error: "Gagal mengemas kini barang." };
+
+  revalidatePath("/senarai");
+  return { ok: true };
+}
+
+export type CheckoutItemInput = {
+  id: string;
+  quantity: number;
+  unit: string | null;
+  price: number | null;
+};
+
+// Checkout: merge every dah-beli item into the household inventory
+// (with the price entered on the checkout sheet, if any) and clear them
+// from the list. The items table already has a price column, so no
+// database change is needed for this flow.
+export async function checkoutShoppingList(
+  entries: CheckoutItemInput[],
+): Promise<ShoppingActionResult> {
+  const household = await requireHousehold();
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  if (!Array.isArray(entries) || entries.length === 0) {
+    return { ok: false, error: "Tiada barang untuk masuk inventori." };
+  }
+
+  for (const entry of entries) {
+    if (!entry?.id) continue;
+
+    // read the row fresh — skips items another member already deleted
+    const { data: row } = await supabase
+      .from("shopping_list_items")
+      .select("name, quantity, unit")
+      .eq("id", entry.id)
+      .maybeSingle();
+
+    if (!row) continue;
+    const listItem = row as {
+      name: string;
+      quantity: number;
+      unit: string | null;
+    };
+
+    const name = normalizeItemName(listItem.name);
+    const price =
+      typeof entry.price === "number" && Number.isFinite(entry.price)
+        ? entry.price
+        : null;
+
+    const { data: existing } = await supabase
+      .from("items")
+      .select("id, quantity, price")
+      .eq("household_id", household.id)
+      .ilike("name", name)
+      .maybeSingle();
+
+    const existingRow = existing as {
+      id: string;
+      quantity: number;
+      price: number | null;
+    } | null;
+
+    const inventoryRow = {
+      quantity: existingRow
+        ? existingRow.quantity + listItem.quantity
+        : listItem.quantity,
+      unit: listItem.unit,
+      price: price ?? existingRow?.price ?? null,
+      last_purchased_at: new Date().toISOString(),
+    };
+
+    if (existingRow) {
+      await supabase
+        .from("items")
+        .update(inventoryRow)
+        .eq("id", existingRow.id);
+    } else {
+      await supabase.from("items").insert({
+        household_id: household.id,
+        name,
+        created_by: user.id,
+        ...inventoryRow,
+      });
+    }
+
+    await supabase.from("shopping_list_items").delete().eq("id", entry.id);
+  }
 
   revalidatePath("/senarai");
   revalidatePath("/inventori");

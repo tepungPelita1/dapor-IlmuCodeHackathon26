@@ -2,10 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Check, ClipboardList, Plus, Trash2, X } from "lucide-react";
+import {
+  Check,
+  ClipboardList,
+  Plus,
+  ShoppingCart,
+  Trash2,
+  X,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
   addShoppingItem,
+  checkoutShoppingList,
   deleteShoppingItem,
   toggleShoppingItem,
 } from "@/lib/shopping-actions";
@@ -45,8 +53,7 @@ function sortItems(items: ShoppingListItem[]) {
 function quantityLabel(item: ShoppingListItem) {
   const quantity = Number(item.quantity);
   const unit = item.unit ? ` ${item.unit}` : "";
-  const price = item.price != null ? ` · RM${item.price.toFixed(2)}` : "";
-  return `${Number.isFinite(quantity) ? quantity : 1}${unit}${price}`;
+  return `${Number.isFinite(quantity) ? quantity : 1}${unit}`;
 }
 
 function AddSubmitButton() {
@@ -58,6 +65,19 @@ function AddSubmitButton() {
       className="btn-press mt-1 h-[52px] w-full rounded-full bg-accent text-[15px] font-semibold text-white disabled:opacity-60"
     >
       {pending ? "Menambah…" : "Tambah ke senarai"}
+    </button>
+  );
+}
+
+function CheckoutSubmitButton({ count }: { count: number }) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending || count === 0}
+      className="btn-press mt-4 h-[52px] w-full rounded-full bg-accent text-[15px] font-semibold text-white disabled:opacity-60"
+    >
+      {pending ? "Memproses…" : `Masuk ke Inventori (${count})`}
     </button>
   );
 }
@@ -128,6 +148,8 @@ export default function SenaraiClient({ listId, initialItems, userId }: Props) {
     "connecting",
   );
   const [open, setOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [prices, setPrices] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
 
   const knownIds = useRef(new Set(initialItems.map((item) => item.id)));
@@ -317,15 +339,18 @@ export default function SenaraiClient({ listId, initialItems, userId }: Props) {
     userId,
   ]);
 
-  // Close the sheet with Escape.
+  // Close either sheet with Escape.
   useEffect(() => {
-    if (!open) return;
+    if (!open && !checkoutOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        setCheckoutOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, checkoutOpen]);
 
   const handleAdd = async (formData: FormData) => {
     setError(null);
@@ -375,6 +400,40 @@ export default function SenaraiClient({ listId, initialItems, userId }: Props) {
 
   const pending = items.filter((item) => !item.is_completed);
   const completed = items.filter((item) => item.is_completed);
+
+  const checkoutTotal = completed.reduce((sum, item) => {
+    const raw = prices[item.id]?.trim().replace(",", ".");
+    const value = raw ? Number(raw) : 0;
+    return sum + (Number.isFinite(value) ? value : 0);
+  }, 0);
+
+  const submitCheckout = async () => {
+    setError(null);
+    const payload = completed.map((item) => {
+      const raw = prices[item.id]?.trim().replace(",", ".");
+      const price =
+        raw !== "" && Number.isFinite(Number(raw)) ? Number(raw) : null;
+      return {
+        id: item.id,
+        quantity: Number(item.quantity),
+        unit: item.unit,
+        price,
+      };
+    });
+
+    const result = await checkoutShoppingList(payload);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+
+    completed.forEach((item) => {
+      applyDelete(item.id);
+      knownIds.current.delete(item.id);
+    });
+    setPrices({});
+    setCheckoutOpen(false);
+  };
 
   const statusLabel =
     status === "live"
@@ -527,6 +586,14 @@ export default function SenaraiClient({ listId, initialItems, userId }: Props) {
                   />
                 ))}
               </ul>
+              <button
+                type="button"
+                onClick={() => setCheckoutOpen(true)}
+                className="btn-press flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-white"
+              >
+                <ShoppingCart size={18} aria-hidden />
+                Masuk Inventori ({completed.length})
+              </button>
             </section>
           ) : null}
         </>
@@ -608,19 +675,79 @@ export default function SenaraiClient({ listId, initialItems, userId }: Props) {
                   />
                 </label>
               </div>
-              <label className="block">
-                <span className="mb-1 block text-[13px] font-medium text-ink-2">
-                  Harga (RM)
-                </span>
-                <input
-                  name="price"
-                  type="text"
-                  inputMode="decimal"
-                  placeholder="cth. 3.50 — ikut harga pasar"
-                  className="h-12 w-full rounded-md bg-surface px-4 text-[15px] font-medium tabular-nums outline-none focus:ring-2 focus:ring-accent"
-                />
-              </label>
               <AddSubmitButton />
+            </form>
+          </div>
+        </div>
+      ) : null}
+
+      {checkoutOpen ? (
+        <div
+          className="fixed inset-0 z-30 flex items-end justify-center bg-ink/35 lg:items-center"
+          onClick={() => setCheckoutOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="checkout-title"
+            className="w-full max-w-[560px] rounded-t-xl bg-white p-5 pb-[calc(20px+env(safe-area-inset-bottom))] lg:rounded-xl lg:pb-5"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mx-auto mb-4 h-1 w-9 rounded-full bg-line lg:hidden" />
+            <div className="mb-4 flex items-center justify-between">
+              <h2
+                id="checkout-title"
+                className="text-[18px] font-semibold leading-[24px]"
+              >
+                Checkout
+              </h2>
+              <button
+                type="button"
+                onClick={() => setCheckoutOpen(false)}
+                aria-label="Tutup"
+                className="btn-press flex h-9 w-9 items-center justify-center rounded-full bg-surface text-ink-2"
+              >
+                <X size={18} aria-hidden />
+              </button>
+            </div>
+
+            <form action={submitCheckout}>
+              <div className="max-h-[42dvh] space-y-4 overflow-y-auto pb-1">
+                {completed.map((item) => (
+                  <div key={item.id} className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="truncate text-[13px] font-bold capitalize">
+                        {item.name}
+                      </p>
+                      <p className="shrink-0 text-[12px] font-medium text-ink-3">
+                        {quantityLabel(item)}
+                      </p>
+                    </div>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={prices[item.id] ?? ""}
+                      onChange={(event) =>
+                        setPrices((prev) => ({
+                          ...prev,
+                          [item.id]: event.target.value,
+                        }))
+                      }
+                      placeholder="Harga (RM) — pilihan"
+                      className="h-11 w-full rounded-md bg-surface px-4 text-[15px] font-medium tabular-nums outline-none focus:ring-2 focus:ring-accent"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
+                <p className="text-[15px] font-semibold">Jumlah</p>
+                <p className="text-[18px] font-extrabold tabular-nums">
+                  RM{checkoutTotal.toFixed(2)}
+                </p>
+              </div>
+
+              <CheckoutSubmitButton count={completed.length} />
             </form>
           </div>
         </div>

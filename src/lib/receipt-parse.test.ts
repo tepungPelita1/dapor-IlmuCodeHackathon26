@@ -138,7 +138,30 @@ test("a product with an unreadable price is kept without one", () => {
   assert.equal(items[2].name, "gula");
 });
 
+test("a price without its point keeps the product, but a postcode is no product", () => {
+  const names = (...lines: string[]) =>
+    parseReceipt(lines.join("\n")).items.map((i) => [i.name, i.quantity, i.unit, i.price]);
+  assert.deepEqual(names("ROTI 4.20", "KAYA 1675 S", "SAWI 2.50"), [
+    ["roti", 1, null, 4.2],
+    ["kaya", 1, null, null],
+    ["sawi", 1, null, 2.5],
+  ]);
+  // a town and postcode above the products is still not one of them
+  assert.deepEqual(names("KEDAI PAK MAT", "SHAH ALAM 40000", "ROTI 4.20"), [["roti", 1, null, 4.2]]);
+});
+
 test("unreadable text gives nothing", () => {
   assert.deepEqual(parseReceipt("~~ ;: 1l\n\n|| -- 3"), { items: [], total: null });
   assert.deepEqual(parseReceipt(""), { items: [], total: null });
+});
+
+test("a sized product with an unreadable price is kept, even as the first row", () => {
+  const { items, total } = parseReceipt(
+    ["KEDAI RUNCIT UJIAN", "AYAM 1.5KG 167335", "ROTI 1 4.20", "JUMLAH 20.55"].join("\n")
+  );
+  assert.deepEqual(items, [
+    { name: "ayam", quantity: 1.5, unit: "kg", price: null },
+    row("roti", 1, null, 4.2),
+  ]);
+  assert.equal(total, 20.55);
 });

@@ -38,20 +38,19 @@ export default function Sheet({
         // the panel fills the dialog, so a hit on the dialog is the backdrop
         if (event.target === event.currentTarget) onClose();
       }}
-      className="mx-auto mt-auto mb-0 max-h-[90dvh] w-full max-w-[560px] overflow-hidden rounded-t-xl bg-white p-0 text-ink open:animate-sheet lg:my-auto lg:max-w-[480px] lg:rounded-xl lg:open:animate-rise"
+      className="mx-auto mt-auto mb-0 max-h-[90dvh] w-full max-w-[560px] overflow-hidden rounded-t-xl border-t-[6px] border-accent bg-white p-0 text-ink open:animate-sheet lg:my-auto lg:max-w-[480px] lg:rounded-xl lg:open:animate-rise"
     >
       {open ? (
         <div className="flex max-h-[90dvh] flex-col">
-          <div className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-line lg:hidden" />
           <div className="flex shrink-0 items-center justify-between gap-3 px-5 pt-3 pb-3 lg:pt-5">
-            <h2 id={titleId} className="text-[18px] leading-6 font-bold">
+            <h2 id={titleId} className="text-[23px] leading-7 font-extrabold">
               {title}
             </h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="Tutup"
-              className="btn-press -mr-2 flex size-11 items-center justify-center rounded-full text-ink-2 hover:bg-surface"
+              className="btn-press -mr-2 flex size-11 items-center justify-center rounded-md text-ink-2 hover:bg-surface"
             >
               <X size={20} aria-hidden />
             </button>

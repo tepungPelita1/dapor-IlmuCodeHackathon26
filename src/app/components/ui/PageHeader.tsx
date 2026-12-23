@@ -11,11 +11,11 @@ export default function PageHeader({
   return (
     <header className="flex items-center justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-balance">
+        <h1 className="text-[31px] leading-[33px] font-extrabold tracking-[-0.01em] text-balance">
           {title}
         </h1>
         {subtitle ? (
-          <p className="mt-0.5 text-[15px] leading-[22px] text-ink-2">
+          <p className="mt-0.5 text-[16px] leading-[22px] text-ink-2">
             {subtitle}
           </p>
         ) : null}

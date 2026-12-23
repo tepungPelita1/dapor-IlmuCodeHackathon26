@@ -6,14 +6,14 @@ import { usePathname } from "next/navigation";
 import { buttonClass } from "./ui/Button";
 import { isActive, NAV } from "./nav";
 
-const LINKS = [NAV.utama, NAV.inventori, NAV.senarai, NAV.resepi, NAV.dapur];
+const LINKS = [NAV.utama, NAV.senarai, NAV.resepi, NAV.dapur];
 
 // Desktop only (≥1024px).
 export default function SidebarNav() {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-line bg-white px-4 py-6 lg:flex">
+    <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r-[3px] border-accent bg-white px-4 py-6 lg:flex">
       <Link href="/" className="flex items-center gap-2.5 px-3">
         <Image
           src="/icon-192.png"
@@ -35,9 +35,9 @@ export default function SidebarNav() {
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`btn-press flex h-12 items-center gap-3 rounded-md px-3 text-[15px] ${
+              className={`btn-press flex h-12 items-center gap-3 rounded-md px-3 text-[17px] ${
                 active
-                  ? "bg-accent-soft font-bold text-ink"
+                  ? "bg-accent font-bold text-white"
                   : "font-semibold text-ink-2 hover:bg-surface"
               }`}
             >

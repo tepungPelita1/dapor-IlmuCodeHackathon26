@@ -1,39 +1,50 @@
-import Image from "next/image";
-import { foodArt } from "@/lib/food-art";
-import { categoryOf } from "@/lib/categories";
+import Container from "../pantry/Container";
+import Scene, { sceneOf } from "../pantry/Scene";
+import { lookOfArt } from "@/lib/pantry-art";
 
-/** 3D food illustration. Pass an item `name`, or `src` for a fixed picture. */
+type StockProps = {
+  /** Pass the stock to draw the container only as full as it is. */
+  quantity?: number;
+  unit?: string | null;
+  /** items.full_quantity */
+  full?: number | null;
+};
+
+/** An item in its container by `name`, or a fixed picture by `src`. */
 export function FoodArt({
   name,
   src,
   size,
   className = "",
-}: {
+  ...stock
+}: StockProps & {
   name?: string;
   src?: string;
   size: number;
   className?: string;
 }) {
-  return (
-    <Image
-      src={src ?? foodArt(name ?? "")}
-      alt=""
-      width={size}
-      height={size}
-      className={`shrink-0 object-contain ${className}`}
-      style={{ width: size, height: size }}
-    />
+  if (!src) return <Container name={name} size={size} className={className} {...stock} />;
+  const art = src.slice(src.lastIndexOf("/") + 1, -".png".length);
+  const scene = sceneOf(art);
+  return scene ? (
+    <Scene scene={scene} size={size} className={className} />
+  ) : (
+    <Container look={lookOfArt(art)} size={size} className={className} {...stock} />
   );
 }
 
-/** Small pastel square with the item's illustration, for list rows. */
-export function FoodTile({ name, size = 44 }: { name: string; size?: number }) {
+/** The same drawing in a fixed square, so names line up in list rows. */
+export function FoodTile({
+  name,
+  size = 44,
+  ...stock
+}: StockProps & { name: string; size?: number }) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-center rounded-sm ${categoryOf(name).tile}`}
+      className="flex shrink-0 items-center justify-center"
       style={{ width: size, height: size }}
     >
-      <FoodArt name={name} size={Math.round(size * 0.68)} />
+      <Container name={name} size={size} {...stock} />
     </span>
   );
 }

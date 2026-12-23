@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 
 export const NAV = {
-  utama: { href: "/", label: "Utama", Icon: House },
+  utama: { href: "/", label: "Rak", Icon: House },
   inventori: { href: "/inventori", label: "Inventori", Icon: Refrigerator },
   imbas: { href: "/scan", label: "Imbas resit", Icon: ScanLine },
   senarai: { href: "/senarai", label: "Senarai", Icon: ClipboardList },

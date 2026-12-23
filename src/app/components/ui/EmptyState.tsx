@@ -16,9 +16,9 @@ export default function EmptyState({
   return (
     <div className="flex flex-col items-center px-4 py-10 text-center">
       <FoodArt src={art} size={148} />
-      <h2 className="mt-5 text-[18px] leading-6 font-bold">{title}</h2>
+      <h2 className="mt-5 text-[23px] leading-7 font-extrabold">{title}</h2>
       {body ? (
-        <p className="mt-1.5 max-w-[32ch] text-[15px] leading-[22px] text-ink-2">
+        <p className="mt-1.5 max-w-[32ch] text-[16px] leading-[23px] text-ink-2">
           {body}
         </p>
       ) : null}

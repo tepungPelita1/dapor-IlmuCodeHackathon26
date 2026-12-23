@@ -8,18 +8,19 @@ import { isActive, NAV } from "./nav";
 export default function BottomNav() {
   const pathname = usePathname();
 
-  const tab = ({ href, label, Icon }: (typeof NAV)[keyof typeof NAV]) => {
+  const tab = ({ href, label }: { href: string; label: string }) => {
     const active = isActive(pathname, href);
     return (
       <Link
         key={href}
         href={href}
         aria-current={active ? "page" : undefined}
-        className={`btn-press flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px] leading-[14px] ${
-          active ? "font-bold text-ink" : "font-semibold text-ink-3"
+        className={`btn-press relative flex h-16 flex-1 items-center justify-center text-[15px] ${
+          active
+            ? "font-extrabold text-accent before:absolute before:inset-x-1 before:top-0 before:h-[5px] before:bg-accent"
+            : "font-semibold text-ink-2"
         }`}
       >
-        <Icon size={22} strokeWidth={active ? 2.25 : 1.75} aria-hidden />
         {label}
       </Link>
     );
@@ -28,21 +29,20 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 border-t-[3px] border-accent bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <div className="mx-auto flex max-w-[560px] items-center px-2">
+      <div className="mx-auto flex max-w-[560px] items-center px-1">
         {tab(NAV.utama)}
-        {tab(NAV.inventori)}
+        {tab(NAV.senarai)}
         <Link
           href={NAV.imbas.href}
-          aria-label={NAV.imbas.label}
           aria-current={isActive(pathname, NAV.imbas.href) ? "page" : undefined}
-          className="btn-press mx-1 -mt-6 flex size-14 shrink-0 items-center justify-center rounded-full bg-accent text-white shadow-float ring-4 ring-white"
+          className="btn-press mx-1 flex h-12 shrink-0 items-center rounded-md bg-accent px-3.5 text-[15px] font-bold text-white"
         >
-          <NAV.imbas.Icon size={26} strokeWidth={2} aria-hidden />
+          {NAV.imbas.label}
         </Link>
-        {tab(NAV.senarai)}
         {tab(NAV.resepi)}
+        {tab({ ...NAV.dapur, label: "Dapur" })}
       </div>
     </nav>
   );

@@ -37,10 +37,10 @@ export default function Stepper({
   };
 
   const button =
-    "btn-press flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface-2 disabled:opacity-35";
+    "btn-press flex size-11 shrink-0 items-center justify-center rounded-sm text-ink hover:bg-surface-2 disabled:opacity-35";
 
   return (
-    <div className="flex h-11 items-center rounded-full bg-surface">
+    <div className="flex h-12 items-center rounded-md border-2 border-line bg-white">
       <button
         type="button"
         onClick={() => step(-1)}
@@ -63,7 +63,7 @@ export default function Stepper({
           if (event.key === "Enter") event.currentTarget.blur();
         }}
         aria-label={`Kuantiti ${label}`}
-        className="w-full min-w-0 flex-1 bg-transparent text-center text-[16px] font-bold tabular-nums outline-none"
+        className="w-full min-w-0 flex-1 bg-transparent text-center text-[18px] font-bold tabular-nums outline-none"
       />
       <button
         type="button"

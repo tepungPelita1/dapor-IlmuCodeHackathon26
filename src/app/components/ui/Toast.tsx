@@ -62,7 +62,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toast ? (
           <div
             key={toast.id}
-            className="pointer-events-auto mx-auto flex w-fit max-w-[440px] animate-rise items-center gap-3 rounded-full bg-ink py-1.5 pr-2 pl-4 text-white shadow-card"
+            className="pointer-events-auto mx-auto flex w-fit max-w-[440px] animate-rise items-center gap-3 rounded-md bg-ink py-1.5 pr-2 pl-4 text-white shadow-card"
           >
             <Icon size={18} className="shrink-0" aria-hidden />
             <span className="min-w-0 py-2 pr-2 text-[15px] leading-5 font-medium">
@@ -75,7 +75,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                   toast.action?.onClick();
                   setToast(null);
                 }}
-                className="btn-press h-9 shrink-0 rounded-full bg-white/15 px-4 text-[13px] font-semibold hover:bg-white/25"
+                className="btn-press h-9 shrink-0 rounded-sm bg-white/15 px-4 text-[15px] font-semibold hover:bg-white/25"
               >
                 {toast.action.label}
               </button>

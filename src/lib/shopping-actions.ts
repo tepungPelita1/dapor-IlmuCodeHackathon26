@@ -127,7 +127,7 @@ export async function checkoutShoppingList(
   const ctx = await actionContext();
   if (!ctx) return NO_SESSION;
   if (entries.length === 0) {
-    return { ok: false, error: "Tiada barang untuk masuk inventori." };
+    return { ok: false, error: "Tiada barang untuk disusun atas rak." };
   }
 
   const { data, error } = await ctx.supabase.rpc("checkout_shopping_list", {
@@ -138,7 +138,7 @@ export async function checkoutShoppingList(
     return fail(
       "checkoutShoppingList",
       error,
-      "Gagal masuk inventori. Senarai anda tidak berubah."
+      "Barang gagal disusun atas rak. Senarai anda tidak berubah."
     );
   }
 

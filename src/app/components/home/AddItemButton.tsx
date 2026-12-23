@@ -24,12 +24,12 @@ export default function AddItemButton(
       <Sheet open={open} onClose={() => setOpen(false)} title="Tambah barang">
         <ItemForm
           priceLabel="Jumlah dibayar"
-          submitLabel="Masukkan ke inventori"
+          submitLabel="Susun atas rak"
           pendingLabel="Memasukkan…"
           onSubmit={addItem}
           onDone={(values) => {
             setOpen(false);
-            toast(`${capitalizeFirst(values.name)} masuk inventori`);
+            toast(`${capitalizeFirst(values.name)} dah atas rak`);
           }}
         />
       </Sheet>

@@ -31,12 +31,21 @@ export function parseQuantity(text: string): {
   };
 }
 
-/** Running low, judged by what the unit measures. */
-export function isLow(item: { quantity: number; unit: string | null }): boolean {
-  const unit = (item.unit ?? "").toLowerCase();
-  if (["kg", "l", "liter", "litre"].includes(unit)) return item.quantity <= 0.5;
-  if (["g", "gram", "ml"].includes(unit)) return item.quantity <= 100;
-  return item.quantity <= 1;
+/** How full the container is, 0 to 1, against the last restock. */
+export function stockLevel(item: {
+  quantity: number;
+  full_quantity: number | null;
+}): number {
+  const full = item.full_quantity ?? item.quantity;
+  return full > 0 ? Math.min(Math.max(item.quantity / full, 0), 1) : 0;
+}
+
+/** Running low: empty, or at most a quarter left since the last restock. */
+export function isLow(item: {
+  quantity: number;
+  full_quantity: number | null;
+}): boolean {
+  return item.quantity <= 0 || stockLevel(item) <= 0.25;
 }
 
 // Servers run in UTC. Malaysia is UTC+8 with no DST: shift, then read getUTC*.

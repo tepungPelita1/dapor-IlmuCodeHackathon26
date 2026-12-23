@@ -106,6 +106,7 @@ export async function restoreItem(item: Item): Promise<ActionResult> {
     household_id: ctx.household.id,
     name: normalizeItemName(item.name),
     quantity: item.quantity,
+    full_quantity: item.full_quantity,
     unit: item.unit,
     price: item.price,
     last_purchased_at: item.last_purchased_at,

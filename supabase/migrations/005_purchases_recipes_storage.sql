@@ -10,6 +10,28 @@ alter table public.household_members
 alter table public.shopping_list_items
   add column if not exists completed_by uuid references auth.users(id);
 
+-- What "full" means for this item: the amount right after the last restock.
+-- The UI draws quantity / full_quantity as the level in the container.
+alter table public.items
+  add column if not exists full_quantity numeric;
+update public.items set full_quantity = quantity where full_quantity is null;
+
+create or replace function public.set_full_quantity()
+returns trigger
+language plpgsql
+as $$
+begin
+  if new.full_quantity is null or new.quantity > new.full_quantity then
+    new.full_quantity = new.quantity;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists items_set_full_quantity on public.items;
+create trigger items_set_full_quantity
+  before insert or update on public.items
+  for each row execute function public.set_full_quantity();
+
 -- One row per shopping trip / receipt / manual add. Spending is read from
 -- here, never from items: items.quantity shrinks as food is used up.
 create table if not exists public.purchases (
@@ -167,6 +189,7 @@ begin
     else
       update public.items set
         quantity = quantity + r.quantity,
+        full_quantity = quantity + r.quantity,
         unit = coalesce(unit, r.unit),
         price = coalesce(r.price / r.quantity, price),
         last_purchased_at = now()

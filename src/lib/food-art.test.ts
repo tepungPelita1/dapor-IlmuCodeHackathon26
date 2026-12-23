@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { categorize, foodArt, sameFood } from "./food-art.ts";
-import { formatQty, isLow, parseQuantity, malaysiaMonth } from "./format.ts";
+import { formatQty, isLow, parseQuantity, malaysiaMonth, stockLevel } from "./format.ts";
 
 test("the head noun decides the category", () => {
   assert.equal(categorize("sos cili"), "sos");
@@ -51,9 +51,15 @@ test("parseQuantity splits LLM quantities", () => {
 test("formatting and stock levels", () => {
   assert.equal(formatQty(1.5, "kg"), "1.5 kg");
   assert.equal(formatQty(0.1 + 0.2, null), "0.3");
-  assert.ok(isLow({ quantity: 1, unit: "biji" }));
-  assert.ok(!isLow({ quantity: 1, unit: "kg" }));
-  assert.ok(isLow({ quantity: 0, unit: "kg" }));
+  assert.ok(isLow({ quantity: 0, full_quantity: 5 }));
+  assert.ok(isLow({ quantity: 1, full_quantity: 5 }));
+  assert.ok(!isLow({ quantity: 1, full_quantity: 1 }), "a new single bottle is not low");
+});
+
+test("stockLevel compares against the last restock", () => {
+  assert.equal(stockLevel({ quantity: 1, full_quantity: 4 }), 0.25);
+  assert.equal(stockLevel({ quantity: 3, full_quantity: null }), 1);
+  assert.equal(stockLevel({ quantity: 0, full_quantity: 0 }), 0);
 });
 
 test("months follow Malaysian time", () => {

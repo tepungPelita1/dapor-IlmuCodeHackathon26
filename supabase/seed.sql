@@ -43,6 +43,12 @@ from (values
   ('halia', 1, 'ketul', 1.50, 7), ('pisang', 6, 'biji', 0.50, 1)
 ) as v(name, quantity, unit, price, days);
 
+-- some containers are partly used, so levels differ on the shelf
+update public.items set full_quantity = v.full_quantity
+from (values ('kicap manis', 5), ('minyak masak', 3), ('beras', 10), ('telur', 30),
+  ('cili padi', 100), ('halia', 3), ('susu segar', 2), ('santan', 4)) as v(name, full_quantity)
+where items.name = v.name;
+
 insert into public.shopping_lists (id, household_id)
 values ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001');
 

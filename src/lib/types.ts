@@ -10,6 +10,8 @@ export type Item = {
   household_id: string;
   name: string;
   quantity: number;
+  /** Quantity right after the last restock; see stockLevel(). */
+  full_quantity: number | null;
   unit: string | null;
   /** Price per unit. */
   price: number | null;

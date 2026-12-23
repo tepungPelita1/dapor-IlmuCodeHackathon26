@@ -243,6 +243,8 @@ begin
     where s.id = e.id
       and l.id = s.shopping_list_id
       and l.household_id = p_household_id
+      -- unticked by someone else a moment ago: it is not bought after all
+      and s.is_completed
     returning s.name, s.quantity, s.unit, e.price
   )
   select coalesce(jsonb_agg(to_jsonb(claimed)), '[]'::jsonb)

@@ -8,9 +8,6 @@ import AppShell from "../components/AppShell";
 import type { PantryItem } from "./PantryPicker";
 import ResepiClient from "./ResepiClient";
 
-// reads the auth session and inventory: dynamic by nature
-export const instant = false;
-
 export const metadata: Metadata = { title: "Resepi" };
 
 const SHELF_ORDER = CATEGORIES.map((category) => category.slug);
@@ -60,6 +57,7 @@ export default async function ResepiPage() {
         pantry={pantry}
         listed={listed.data.map((row) => row.name)}
         saved={savedRecipes}
+        chefReady={Boolean(process.env.ILMU_API_KEY)}
       />
     </AppShell>
   );

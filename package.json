@@ -10,25 +10,28 @@
     "lint": "eslint",
     "test": "node --test \"src/**/*.test.ts\"",
     "db:start": "supabase start -x studio,imgproxy,edge-runtime,logflare,vector,postgres-meta,supavisor,mailpit",
-    "db:reset": "supabase db reset"
+    "db:reset": "supabase db reset",
+    "demo": "node scripts/demo.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "^1.86.0",
-    "next": "16.5.0",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
-    "eslint-config-next": "16.5.0",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.177.0"
   }
 }

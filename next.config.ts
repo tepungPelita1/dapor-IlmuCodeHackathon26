@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Demo branch only, do not merge to main: with Cache Components on, pages hang
+  // on Cloudflare Workers. Main keeps it on, with `instant = false` on each page.
+  cacheComponents: false,
   // lets a second signed-in user be tested on 127.0.0.1 next to localhost
   allowedDevOrigins: ["127.0.0.1"],
   // Tesseract starts its own worker thread from a file path, which only exists

@@ -4,6 +4,7 @@ import { useActionState, useId, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, MailCheck } from "lucide-react";
 import { login, signup, type AuthState } from "@/lib/auth-actions";
+import { IS_DEMO } from "@/lib/demo";
 import { withNext } from "@/lib/invite";
 import { offlineSafe } from "@/lib/offline-action";
 import FormError from "./FormError";
@@ -144,7 +145,12 @@ export default function AuthForm({
         />
         <PasswordField isNew={mode === "signup"} />
         <FormError>{state.error}</FormError>
-        <SubmitButton pendingLabel={copy.pending} className="w-full">
+        <SubmitButton
+          // the demo card above has the primary button
+          variant={IS_DEMO && mode === "login" ? "secondary" : "primary"}
+          pendingLabel={copy.pending}
+          className="w-full"
+        >
           {copy.submit}
         </SubmitButton>
       </form>

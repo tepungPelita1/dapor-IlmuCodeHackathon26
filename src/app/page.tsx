@@ -7,9 +7,6 @@ import { requireHousehold } from "@/lib/household";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeItemName, type Item } from "@/lib/types";
 
-// this page always reads the auth session, so it is dynamic by nature
-export const instant = false;
-
 // A root loading.tsx would wrap every route, so the skeleton lives here.
 export default function RakPage() {
   return (

@@ -2,7 +2,9 @@ import { useRef, useState } from "react";
 import { Camera, Images, PencilLine } from "lucide-react";
 import Button from "../../components/ui/Button";
 import { FoodArt } from "../../components/ui/Food";
+import EmptyState from "../../components/ui/EmptyState";
 import PageHeader from "../../components/ui/PageHeader";
+import { IS_DEMO } from "@/lib/demo";
 import type { Scan } from "../useScan";
 import Viewfinder, { SplitLayout } from "./Viewfinder";
 
@@ -17,6 +19,8 @@ export default function CaptureView({ scan }: { scan: Scan }) {
   const gallery = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const { error, draft } = scan;
+
+  if (IS_DEMO) return <DemoView scan={scan} />;
 
   const pick = (event: React.ChangeEvent<HTMLInputElement>) => {
     const picked = event.target.files?.[0];
@@ -153,5 +157,24 @@ export default function CaptureView({ scan }: { scan: Scan }) {
         }
       />
     </div>
+  );
+}
+
+/** Receipt photos need the full server; typing the items in still works. */
+function DemoView({ scan }: { scan: Scan }) {
+  return (
+    <>
+      <PageHeader title="Imbas resit" />
+      <EmptyState
+        art="/food/receipt.png"
+        title="Tak tersedia dalam versi demo"
+        body="Dalam versi penuh, ambil gambar resit dan barang terus masuk rak. Untuk demo ini, isi barang sendiri."
+      >
+        <Button onClick={scan.draft ? scan.resumeDraft : scan.startManual}>
+          <PencilLine size={20} aria-hidden />
+          {scan.draft ? "Sambung semak" : "Isi sendiri"}
+        </Button>
+      </EmptyState>
+    </>
   );
 }

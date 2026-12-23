@@ -18,8 +18,6 @@ import Spending from "./Spending";
 
 export const metadata: Metadata = { title: "Dapur saya" };
 
-export const instant = false;
-
 const headingClass = "text-[20px] leading-6 font-bold";
 
 function LoadError({ children }: { children: string }) {

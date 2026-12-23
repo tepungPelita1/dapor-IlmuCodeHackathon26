@@ -5,9 +5,6 @@ import AuthLayout from "../components/AuthLayout";
 
 export const metadata: Metadata = { title: "Daftar" };
 
-// reads ?next= on the server so the form works from the first paint
-export const instant = false;
-
 export default async function SignupPage({ searchParams }: PageProps<"/signup">) {
   const { next } = await searchParams;
   return (

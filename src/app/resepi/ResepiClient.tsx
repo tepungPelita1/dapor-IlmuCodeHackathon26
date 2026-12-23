@@ -22,6 +22,7 @@ export default function ResepiClient({
   pantry,
   listed,
   saved: savedOnServer,
+  chefReady,
 }: {
   householdId: string;
   /** In stock and edible. */
@@ -29,6 +30,8 @@ export default function ResepiClient({
   /** Names on the shopping list, bought or not. */
   listed: string[];
   saved: RecipeSuggestion[];
+  /** False when no AI key is set: only saved recipes work. */
+  chefReady: boolean;
 }) {
   const suggestions = useSuggestions(householdId);
   const { recipes, loading, error, secondsLeft } = suggestions;
@@ -36,7 +39,9 @@ export default function ResepiClient({
   const { saved, isSaved, toggleSaved } = useSavedRecipes(savedOnServer);
   const { root, recipe: open, isDesktop, openRecipe, closeRecipe } = useOpenRecipe();
 
-  const [tab, setTab] = useState<"cadangan" | "disimpan">("cadangan");
+  const [tab, setTab] = useState<"cadangan" | "disimpan">(
+    chefReady ? "cadangan" : "disimpan"
+  );
   const [picking, setPicking] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const [quick, setQuick] = useState(false);
@@ -101,6 +106,18 @@ export default function ResepiClient({
           </Button>
         </EmptyState>
       );
+  } else if (!chefReady) {
+    content = (
+      <EmptyState
+        art="/food/pot-of-food.png"
+        title="Cadangan resepi belum tersedia"
+        body="Buat masa ini, hanya resepi yang sudah disimpan boleh dibuka."
+      >
+        <Button variant="secondary" onClick={() => setTab("disimpan")}>
+          Lihat resepi disimpan
+        </Button>
+      </EmptyState>
+    );
   } else if (loading) {
     content = <LoadingRecipes itemCount={pantry.length} onCancel={suggestions.cancel} />;
   } else if (showResults) {

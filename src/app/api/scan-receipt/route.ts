@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getHouseholdForUser, getUserId } from "@/lib/household";
+import { IS_DEMO } from "@/lib/demo";
 import type { ParsedReceipt } from "@/lib/receipt-parse";
-import { readReceipt } from "./ocr";
 
 export const maxDuration = 60;
 
@@ -12,6 +12,8 @@ const MAX_BYTES = 10 * 1024 * 1024;
 const FILE_NAME = /^[\w-]+\.(?:jpe?g|png|webp)$/i;
 
 export async function POST(request: Request) {
+  if (IS_DEMO) return problem("Imbas resit tak tersedia dalam versi demo.", 503);
+
   const userId = await getUserId();
   if (!userId) return problem("Sesi tamat. Log masuk semula.", 401);
 
@@ -61,6 +63,8 @@ export async function POST(request: Request) {
 
   let read: ParsedReceipt;
   try {
+    // loaded late so the demo never touches the OCR library
+    const { readReceipt } = await import("./ocr");
     read = await readReceipt(
       Buffer.from(await image.arrayBuffer()),
       AbortSignal.any([request.signal, AbortSignal.timeout(OCR_TIMEOUT_MS)])

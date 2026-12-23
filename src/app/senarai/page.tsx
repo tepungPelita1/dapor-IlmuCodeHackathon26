@@ -10,9 +10,6 @@ export const metadata: Metadata = { title: "Senarai belian" };
 
 type PantryRow = Pick<Item, "name" | "quantity" | "unit" | "full_quantity">;
 
-// Always reads the auth session, so it can never be prerendered.
-export const instant = false;
-
 export default async function SenaraiPage() {
   const household = await requireHousehold();
   const supabase = await createClient();

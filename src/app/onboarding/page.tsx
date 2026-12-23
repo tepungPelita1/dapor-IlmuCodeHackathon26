@@ -13,9 +13,6 @@ import Onboarding from "./Onboarding";
 
 export const metadata: Metadata = { title: "Sediakan dapur" };
 
-// reads the auth session to check household membership — dynamic by nature
-export const instant = false;
-
 export default async function OnboardingPage({
   searchParams,
 }: PageProps<"/onboarding">) {

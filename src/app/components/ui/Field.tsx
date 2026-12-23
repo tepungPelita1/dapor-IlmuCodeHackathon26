@@ -15,7 +15,7 @@ export default function Field({ label, hint, className = "", ...props }: Props) 
       </span>
       <input className={inputClass} {...props} />
       {hint ? (
-        <span className="mt-1 block text-[13px] text-ink-3">{hint}</span>
+        <span className="mt-1 block text-[15px] leading-5 text-ink-2">{hint}</span>
       ) : null}
     </label>
   );

@@ -2,14 +2,12 @@ import {
   ChefHat,
   ClipboardList,
   House,
-  Refrigerator,
   ScanLine,
   Settings2,
 } from "lucide-react";
 
 export const NAV = {
   utama: { href: "/", label: "Rak", Icon: House },
-  inventori: { href: "/inventori", label: "Inventori", Icon: Refrigerator },
   imbas: { href: "/scan", label: "Imbas resit", Icon: ScanLine },
   senarai: { href: "/senarai", label: "Senarai", Icon: ClipboardList },
   resepi: { href: "/resepi", label: "Resepi", Icon: ChefHat },

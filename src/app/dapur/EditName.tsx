@@ -74,7 +74,7 @@ export default function EditName({
             label={label}
             name="name"
             required
-            autoFocus
+            data-autofocus
             autoComplete="off"
             maxLength={maxLength}
             defaultValue={value}

@@ -12,12 +12,15 @@ export default function Stepper({
   onChange,
   label,
   min = 0,
+  step = 1,
 }: {
   value: number;
   onChange: (next: number) => void;
   /** What is being counted, for screen readers. */
   label: string;
   min?: number;
+  /** Amount one tap changes; see stepFor(). */
+  step?: number;
 }) {
   const [text, setText] = useState<string | null>(null);
   const shown = Math.round(value * 100) / 100;
@@ -31,7 +34,7 @@ export default function Stepper({
     setText(null);
   };
 
-  const step = (by: number) => {
+  const change = (by: number) => {
     const next = Math.max(min, Math.round((shown + by) * 100) / 100);
     if (next !== shown) onChange(next);
   };
@@ -43,7 +46,7 @@ export default function Stepper({
     <div className="flex h-12 items-center rounded-md border-2 border-line bg-white">
       <button
         type="button"
-        onClick={() => step(-1)}
+        onClick={() => change(-step)}
         disabled={shown <= min}
         aria-label={`Kurangkan ${label}`}
         className={button}
@@ -67,7 +70,7 @@ export default function Stepper({
       />
       <button
         type="button"
-        onClick={() => step(1)}
+        onClick={() => change(step)}
         aria-label={`Tambah kuantiti ${label}`}
         className={button}
       >

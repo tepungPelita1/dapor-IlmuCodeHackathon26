@@ -40,6 +40,14 @@ export function stockLevel(item: {
   return full > 0 ? Math.min(Math.max(item.quantity / full, 0), 1) : 0;
 }
 
+/** One tap on − or +: a useful amount for how the item is measured. */
+export function stepFor(unit: string | null): number {
+  const u = unit?.trim().toLowerCase() ?? "";
+  if (/^(g|gm|gram|ml)$/.test(u)) return 50;
+  if (/^(kg|kilo|l|liter|litre)$/.test(u)) return 0.5;
+  return 1;
+}
+
 /** Running low: empty, or at most a quarter left since the last restock. */
 export function isLow(item: {
   quantity: number;
@@ -69,12 +77,4 @@ export function monthLabel(month: number): string {
 export function formatDay(iso: string): string {
   const d = toMalaysia(new Date(iso));
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
-}
-
-export function greeting(now: Date = new Date()): string {
-  const hour = toMalaysia(now).getUTCHours();
-  if (hour < 12) return "Selamat pagi";
-  if (hour < 14) return "Selamat tengah hari";
-  if (hour < 19) return "Selamat petang";
-  return "Selamat malam";
 }

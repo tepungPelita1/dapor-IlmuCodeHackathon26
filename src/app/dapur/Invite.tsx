@@ -47,14 +47,14 @@ export default function Invite({
   return (
     <>
       <div className="mt-4 flex items-center justify-between gap-3">
-        <p className="text-[36px] leading-[42px] font-extrabold tracking-[0.12em] text-accent-ink select-all">
+        <p className="text-[42px] leading-[46px] font-extrabold tracking-[0.1em] text-accent select-all">
           {code}
         </p>
         <button
           type="button"
           onClick={() => copy(code, "Kod jemputan disalin")}
           aria-label="Salin kod jemputan"
-          className="btn-press flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-ink"
+          className="btn-press flex size-12 shrink-0 items-center justify-center rounded-md border-2 border-line text-accent hover:border-accent"
         >
           <Copy size={20} strokeWidth={1.75} aria-hidden />
         </button>

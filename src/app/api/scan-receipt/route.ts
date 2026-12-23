@@ -1,161 +1,86 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getHouseholdForUser } from "@/lib/household";
-import type { ParsedReceiptItem } from "@/lib/types";
-import { createWorker } from "tesseract.js";
+import { getHouseholdForUser, getUserId } from "@/lib/household";
+import type { ParsedReceipt } from "@/lib/receipt-parse";
+import { readReceipt } from "./ocr";
 
-const RECEIPT_BUCKET = "receipts";
+export const maxDuration = 60;
 
-/**
- * Parse raw Tesseract lines into receipt items.
- * Heuristics for Malaysian grocery receipts: a product line is
- * "<name> <qty> <price>" where price is the last decimal amount on the line.
- * Totals/tax/payment lines are skipped by keyword.
- */
-const SKIP_KEYWORDS = [
-  "jumlah",
-  "total",
-  "subtotal",
-  "sub-total",
-  "sewa",
-  "caj",
-  "tax",
-  "sst",
-  "gst",
-  "rounding",
-  "pembundaran",
-  "tunai",
-  "cash",
-  "kad",
-  "card",
-  "bayar",
-  "balance",
-  "baki",
-  "change",
-  "thank",
-  "terima",
-  "receipt",
-  "resit",
-  "invoice",
-  "hak milik",
-  "sila",
-];
-
-function parseReceiptLines(text: string): ParsedReceiptItem[] {
-  const items: ParsedReceiptItem[] = [];
-
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (line.length < 4) continue;
-
-    const lower = line.toLowerCase();
-    if (SKIP_KEYWORDS.some((k) => lower.includes(k))) continue;
-
-    // price: the LAST decimal number on the line (item price comes after qty)
-    const numbers = [...line.matchAll(/(\d+[.,]\d{2})\b/g)];
-    if (numbers.length === 0) continue;
-    const price = Number(numbers[numbers.length - 1][1].replace(",", "."));
-
-    // name: everything before the first number token
-    const firstNumber = line.search(/[\d.,]/);
-    const name = (firstNumber > 0 ? line.slice(0, firstNumber) : line)
-      .replace(/[^A-Za-z\s/&'()-]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim()
-      .toLowerCase();
-    if (!name || name.length < 2) continue;
-
-    // quantity: a standalone integer right before the price (e.g. "2 x 3.50")
-    const qtyMatch = [...line.matchAll(/(?:^|\s)(\d{1,3})\s*[xX*]\s|(?<=[\s])(\d{1,3})\s+(?=\d+[.,]\d{2})/g)];
-    const lastQty = qtyMatch[qtyMatch.length - 1];
-    const quantity = lastQty ? Number(lastQty[1] ?? lastQty[2]) : 1;
-
-    items.push({ name, quantity: quantity > 0 ? quantity : 1, unit: null, price });
-  }
-
-  // drop exact duplicate consecutive lines (OCR often echoes rows)
-  return items.filter(
-    (item, i) =>
-      i === 0 || !(item.name === items[i - 1].name && item.price === items[i - 1].price)
-  );
-}
+const OCR_TIMEOUT_MS = 50_000;
+const MAX_BYTES = 10 * 1024 * 1024;
+// exactly one file inside the household folder: no "..", no subfolders
+const FILE_NAME = /^[\w-]+\.(?:jpe?g|png|webp)$/i;
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    return NextResponse.json({ error: "Tiada sesi log masuk" }, { status: 401 });
-  }
+  const userId = await getUserId();
+  if (!userId) return problem("Sesi tamat. Log masuk semula.", 401);
 
-  const household = await getHouseholdForUser();
-  if (!household) {
-    return NextResponse.json({ error: "Tiada dapur" }, { status: 403 });
-  }
+  const household = await getHouseholdForUser().catch((error) => {
+    console.error("scan-receipt household:", error);
+    return undefined;
+  });
+  if (household === undefined) return problem("Pelayan sibuk. Cuba lagi sebentar.", 503);
+  if (household === null) return problem("Anda belum sertai mana-mana dapur.", 403);
 
-  const body = (await request.json().catch(() => null)) as { path?: string } | null;
+  const body = (await request.json().catch(() => null)) as { path?: unknown } | null;
   const path = body?.path;
-  if (!path) {
-    return NextResponse.json({ error: "Body tidak sah" }, { status: 400 });
+  if (typeof path !== "string") return problem("Permintaan tidak sah.", 400);
+  const [folder, file, ...extra] = path.split("/");
+  if (folder !== household.id || !FILE_NAME.test(file ?? "") || extra.length > 0) {
+    return problem("Gambar ini bukan milik dapur anda.", 403);
   }
 
-  // prevent reading another household's receipts
-  if (!path.startsWith(`${household.id}/`)) {
-    return NextResponse.json({ error: "Laluan tidak dibenarkan" }, { status: 403 });
-  }
+  const supabase = await createClient();
+  const { data: image, error: imageError } = await supabase.storage
+    .from("receipts")
+    .download(path);
+  if (imageError) return problem("Gambar resit tidak dijumpai. Cuba muat naik semula.", 404);
+  if (image.size > MAX_BYTES) return problem("Gambar terlalu besar.", 413);
 
   const { data: receipt, error: insertError } = await supabase
     .from("receipts")
     .insert({
       household_id: household.id,
       image_url: path,
-      uploaded_by: user.id,
+      uploaded_by: userId,
       status: "pending",
     })
     .select("id")
     .single();
-  if (insertError || !receipt) {
-    return NextResponse.json({ error: "Gagal simpan resit" }, { status: 500 });
+  if (insertError) {
+    console.error("scan-receipt insert:", insertError);
+    return problem("Resit gagal disimpan. Cuba lagi.", 500);
   }
 
-  const fail = (message: string, status: number) =>
-    (async () => {
-      await supabase.from("receipts").update({ status: "failed" }).eq("id", receipt.id);
-      return NextResponse.json({ error: message }, { status });
-    })();
+  // The receipt id goes back even on failure: the photo is safe, so the rows
+  // can still be typed in by hand against it.
+  const fail = async (error: string, status: number) => {
+    await supabase.from("receipts").update({ status: "failed" }).eq("id", receipt.id);
+    return NextResponse.json({ error, receipt_id: receipt.id }, { status });
+  };
 
-  const { data: signed, error: signedError } = await supabase.storage
-    .from(RECEIPT_BUCKET)
-    .createSignedUrl(path, 3600);
-  if (signedError || !signed) return fail("Gagal baca fail imej", 500);
-
-  const imageRes = await fetch(signed.signedUrl);
-  if (!imageRes.ok) return fail("Gagal muat turun imej", 500);
-  const imageBuffer = Buffer.from(await imageRes.arrayBuffer());
-
-  let text: string;
+  let read: ParsedReceipt;
   try {
-    const worker = await createWorker("eng");
-    const { data } = await worker.recognize(imageBuffer);
-    text = data.text;
-    await worker.terminate();
-  } catch {
-    return fail("OCR gagal membaca imej", 502);
+    read = await readReceipt(
+      Buffer.from(await image.arrayBuffer()),
+      AbortSignal.any([request.signal, AbortSignal.timeout(OCR_TIMEOUT_MS)])
+    );
+  } catch (error) {
+    if (!request.signal.aborted) console.error("scan-receipt OCR:", error);
+    return fail("Resit tak dapat dibaca sekarang. Cuba lagi, atau isi sendiri.", 502);
+  }
+  if (read.items.length === 0) {
+    return fail("Resit kabur sikit. Cuba ambil gambar lagi dalam cahaya terang.", 422);
   }
 
-  let items: ParsedReceiptItem[];
-  try {
-    items = parseReceiptLines(text);
-  } catch {
-    return fail("Gagal menghurai resit", 502);
-  }
-  if (items.length === 0) return fail("Tiada barang dikesan pada resit", 422);
-
-  await supabase
+  const { error: updateError } = await supabase
     .from("receipts")
-    .update({ parsed_json: items, status: "reviewed" })
+    .update({ parsed_json: read.items, status: "reviewed" })
     .eq("id", receipt.id);
+  if (updateError) console.error("scan-receipt update:", updateError);
 
-  return NextResponse.json({ receipt_id: receipt.id, items });
+  return NextResponse.json({ receipt_id: receipt.id, ...read });
 }
+
+const problem = (error: string, status: number) =>
+  NextResponse.json({ error }, { status });

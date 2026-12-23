@@ -9,31 +9,22 @@ import { createClient } from "@/lib/supabase/server";
 import type { Purchase } from "@/lib/types";
 import AppShell from "../components/AppShell";
 import EmptyState from "../components/ui/EmptyState";
-import { FoodArt } from "../components/ui/Food";
 import PageHeader from "../components/ui/PageHeader";
 import SubmitButton from "../components/ui/SubmitButton";
 import EditName from "./EditName";
 import History from "./History";
 import Invite from "./Invite";
+import Spending from "./Spending";
 
 export const metadata: Metadata = { title: "Dapur saya" };
 
 export const instant = false;
 
-const AVATARS = [
-  "bg-veg text-veg-ink",
-  "bg-dry text-dry-ink",
-  "bg-fish text-fish-ink",
-  "bg-sauce text-sauce-ink",
-  "bg-dairy text-dairy-ink",
-  "bg-meat text-meat-ink",
-];
-
-const headingClass = "text-[18px] leading-6 font-bold";
+const headingClass = "text-[20px] leading-6 font-bold";
 
 function LoadError({ children }: { children: string }) {
   return (
-    <p className="mt-3 rounded-md bg-danger-soft px-4 py-3 text-[15px] leading-[22px] font-medium text-danger">
+    <p className="mt-3 rounded-md bg-danger-soft px-4 py-3 text-[16px] leading-[22px] font-medium text-danger">
       {children}
     </p>
   );
@@ -80,21 +71,14 @@ export default async function DapurPage() {
         <div className="min-w-0 space-y-8">
           <section
             aria-labelledby="jemput"
-            className="relative overflow-hidden rounded-xl bg-accent-soft p-5"
+            className="rounded-lg border-[3px] border-accent p-5"
           >
-            <FoodArt
-              src="/food/waving-hand.png"
-              size={76}
-              className="absolute top-4 right-4"
-            />
-            <div className="pr-20">
-              <h2 id="jemput" className={headingClass}>
-                Jemput keluarga
-              </h2>
-              <p className="mt-1 text-[13px] leading-[18px] text-ink-2">
-                Siapa yang ada kod ini boleh masuk dapur anda.
-              </p>
-            </div>
+            <h2 id="jemput" className={headingClass}>
+              Jemput keluarga
+            </h2>
+            <p className="mt-1 text-[16px] leading-[22px] text-ink-2">
+              Siapa yang ada kod ini boleh masuk dapur anda.
+            </p>
             <Invite code={household.invite_code} kitchen={household.name} />
           </section>
 
@@ -108,31 +92,26 @@ export default async function DapurPage() {
                 Senarai ahli tak dapat dimuatkan. Cuba buka semula halaman ini.
               </LoadError>
             ) : (
-              <ul className="mt-3 space-y-3">
+              <ul className="mt-1">
                 {members.map((member, i) => {
                   const isViewer = member.user_id === viewerId;
                   const name = member.display_name ?? `Ahli ${i + 1}`;
                   return (
-                    <li key={member.user_id} className="flex items-center gap-3">
+                    <li key={member.user_id} className="flex items-center gap-3 border-b-2 border-line py-3">
                       <span
                         aria-hidden
-                        className={`flex size-12 shrink-0 items-center justify-center rounded-full text-[18px] font-bold uppercase ${AVATARS[i % AVATARS.length]}`}
+                        className={`flex size-11 shrink-0 items-center justify-center rounded-full text-[18px] font-bold uppercase ${
+                          isViewer ? "bg-accent text-white" : "bg-accent-soft text-accent"
+                        }`}
                       >
                         {member.display_name ? [...name][0] : i + 1}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="flex items-center gap-2">
-                          <span className="truncate text-[15px] leading-[22px] font-semibold">
-                            {name}
-                          </span>
-                          {isViewer ? (
-                            <span className="shrink-0 rounded-full bg-accent-soft px-2 text-[11px] leading-[22px] font-semibold text-accent-ink">
-                              Anda
-                            </span>
-                          ) : null}
+                        <p className="truncate text-[17px] leading-[22px] font-semibold">
+                          {name}
                         </p>
-                        <p className="text-[13px] leading-[18px] text-ink-2">
-                          Sertai {formatDay(member.joined_at)}
+                        <p className="text-[14px] leading-[18px] text-ink-2">
+                          {isViewer ? "Anda, sertai" : "Sertai"} {formatDay(member.joined_at)}
                         </p>
                       </div>
                       {isViewer ? (
@@ -156,33 +135,36 @@ export default async function DapurPage() {
           </section>
         </div>
 
-        <section aria-labelledby="sejarah" className="min-w-0 lg:row-span-2">
-          <h2 id="sejarah" className={headingClass}>
-            Sejarah belian
-          </h2>
-          {history.error ? (
-            <LoadError>
-              Sejarah belian tak dapat dimuatkan. Cuba buka semula halaman ini.
-            </LoadError>
-          ) : purchases.length === 0 ? (
-            <EmptyState
-              art="/food/receipt.png"
-              title="Belum ada belian"
-              body="Imbas resit atau siapkan senarai belian, dan rekodnya muncul di sini."
-            />
-          ) : (
-            <History
-              purchases={purchases.map(({ created_by, ...purchase }) => ({
-                ...purchase,
-                by: created_by ? (names[created_by] ?? null) : null,
-              }))}
-            />
-          )}
-        </section>
+        <div className="min-w-0 space-y-8 lg:row-span-2">
+          <Spending householdId={household.id} />
+          <section aria-labelledby="sejarah">
+            <h2 id="sejarah" className={headingClass}>
+              Sejarah belian
+            </h2>
+            {history.error ? (
+              <LoadError>
+                Sejarah belian tak dapat dimuatkan. Cuba buka semula halaman ini.
+              </LoadError>
+            ) : purchases.length === 0 ? (
+              <EmptyState
+                art="/food/receipt.png"
+                title="Belum ada belian"
+                body="Imbas resit atau siapkan senarai belian, dan rekodnya muncul di sini."
+              />
+            ) : (
+              <History
+                purchases={purchases.map(({ created_by, ...purchase }) => ({
+                  ...purchase,
+                  by: created_by ? (names[created_by] ?? null) : null,
+                }))}
+              />
+            )}
+          </section>
+        </div>
 
         <form action={logout}>
           <SubmitButton
-            variant="danger"
+            variant="secondary"
             pendingLabel="Sedang log keluar…"
             className="w-full lg:w-auto"
           >

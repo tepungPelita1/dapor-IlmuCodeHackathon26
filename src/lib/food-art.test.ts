@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { categorize, foodArt, sameFood } from "./food-art.ts";
-import { formatQty, isLow, parseQuantity, malaysiaMonth, stockLevel } from "./format.ts";
+import { formatQty, isLow, parseQuantity, malaysiaMonth, stepFor, stockLevel } from "./format.ts";
 
 test("the head noun decides the category", () => {
   assert.equal(categorize("sos cili"), "sos");
@@ -60,6 +60,13 @@ test("stockLevel compares against the last restock", () => {
   assert.equal(stockLevel({ quantity: 1, full_quantity: 4 }), 0.25);
   assert.equal(stockLevel({ quantity: 3, full_quantity: null }), 1);
   assert.equal(stockLevel({ quantity: 0, full_quantity: 0 }), 0);
+});
+
+test("stepFor follows the unit", () => {
+  assert.equal(stepFor("g"), 50);
+  assert.equal(stepFor("KG"), 0.5);
+  assert.equal(stepFor("biji"), 1);
+  assert.equal(stepFor(null), 1);
 });
 
 test("months follow Malaysian time", () => {

@@ -26,7 +26,7 @@ export default function History({ purchases }: { purchases: HistoryEntry[] }) {
 
   return (
     <>
-      <ul className="mt-3 space-y-2">
+      <ul className="mt-1">
         {shown.map((purchase) => (
           <li key={purchase.id}>
             <Trip purchase={purchase} />
@@ -57,22 +57,22 @@ function Trip({ purchase }: { purchase: HistoryEntry }) {
   ].filter(Boolean);
 
   return (
-    <details className="group rounded-md bg-surface">
-      <summary className="flex min-h-16 list-none items-center gap-3 rounded-md px-3 py-2.5 [&::-webkit-details-marker]:hidden">
+    <details className="group border-b-2 border-line">
+      <summary className="flex min-h-16 list-none items-center gap-3 py-2.5 [&::-webkit-details-marker]:hidden">
         <FoodArt src={art} size={40} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] leading-[22px] font-semibold">
+          <span className="block truncate text-[17px] leading-[22px] font-semibold">
             {label}
           </span>
-          <span className="block text-[13px] leading-[18px] text-ink-2 tabular-nums">
+          <span className="block text-[14px] leading-[18px] text-ink-2 tabular-nums">
             {meta.join(" · ")}
           </span>
         </span>
-        <span className="text-[15px] font-bold tabular-nums">
+        <span className="text-[17px] font-bold tabular-nums">
           {total > 0 ? (
             formatRM(total)
           ) : (
-            <span className="text-[13px] font-medium text-ink-3">
+            <span className="text-[14px] font-medium text-ink-2">
               Tiada harga
             </span>
           )}
@@ -83,19 +83,19 @@ function Trip({ purchase }: { purchase: HistoryEntry }) {
           className="shrink-0 text-ink-3 transition-transform group-open:rotate-180"
         />
       </summary>
-      <ul className="space-y-2 px-3 pt-1 pb-4">
+      <ul className="space-y-2 pt-1 pb-4 pl-2">
         {purchase.items.map((item, i) => (
-          <li key={i} className="flex items-center gap-3 text-[15px]">
+          <li key={i} className="flex items-center gap-3 text-[16px]">
             <FoodTile name={item.name} size={36} />
             <span className="min-w-0 flex-1 font-medium wrap-anywhere first-letter:uppercase">
               {item.name}
             </span>
-            <span className="text-[13px] text-ink-2 tabular-nums">
+            <span className="text-[14px] text-ink-2 tabular-nums">
               {formatQty(item.quantity, item.unit)}
             </span>
             <span className="w-20 text-right font-semibold tabular-nums">
               {item.price === null ? (
-                <span className="text-[13px] font-medium text-ink-3">
+                <span className="text-[14px] font-medium text-ink-2">
                   Tiada harga
                 </span>
               ) : (

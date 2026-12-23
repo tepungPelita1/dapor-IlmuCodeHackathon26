@@ -22,7 +22,7 @@ Sumber sebenar ialah `src/app/globals.css`. Guna kelas token (`bg-accent`, `text
 | `bg` | `#ffffff` | Latar semua skrin |
 | `ink` | `#14244d` | Teks utama |
 | `ink-2` | `#4c5b84` | Teks sokongan |
-| `ink-3` | `#61709a` | Placeholder |
+| `ink-3` | `#596891` | Placeholder |
 | `accent` | `#17306b` | Papan rak, butang utama, garis nav, fokus |
 | `line` | `#d5dded` | Garis pemisah dan bayang rak |
 | `surface`, `surface-2` | `#f1f4fa`, `#e2e8f3` | Hover, skeleton |

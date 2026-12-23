@@ -8,25 +8,11 @@
   --color-surface-2: #e2e8f3;
   --color-ink: #14244d;
   --color-ink-2: #4c5b84;
-  --color-ink-3: #61709a;
+  --color-ink-3: #596891;
   --color-line: #d5dded;
   --color-accent: #17306b;
   --color-accent-ink: #17306b;
   --color-accent-soft: #e6ecf7;
-
-  /* Categories are told apart by their drawing and label, not by a tint. */
-  --color-meat: #f1f4fa;
-  --color-meat-ink: #14244d;
-  --color-fish: #f1f4fa;
-  --color-fish-ink: #14244d;
-  --color-veg: #f1f4fa;
-  --color-veg-ink: #14244d;
-  --color-dry: #f1f4fa;
-  --color-dry-ink: #14244d;
-  --color-dairy: #f1f4fa;
-  --color-dairy-ink: #14244d;
-  --color-sauce: #f1f4fa;
-  --color-sauce-ink: #14244d;
 
   --color-success: #1f7a45;
   --color-success-soft: #e3f2e9;

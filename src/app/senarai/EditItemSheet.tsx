@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatQty } from "@/lib/format";
+import { formatQty, stepFor } from "@/lib/format";
 import type { ActionResult, ShoppingListItem } from "@/lib/types";
 import Button from "../components/ui/Button";
 import Field from "../components/ui/Field";
@@ -74,6 +74,7 @@ function EditForm({ item, addedBy, onSave, onDelete, onClose }: Props) {
           <Stepper
             value={quantity}
             onChange={setQuantity}
+            step={stepFor(unit)}
             label={item.name}
           />
         </div>

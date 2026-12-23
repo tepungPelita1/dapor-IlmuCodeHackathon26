@@ -140,11 +140,14 @@ $$;
 -- p_rows: [{name, quantity, unit, price}] with price = line total.
 -- Same name merges when the units agree or either side has none;
 -- "2 biji" never gets added onto "1.5 kg".
+-- p_purchase_id is chosen by the caller: when the reply to a save is lost and
+-- the user saves again, the second call finds it and returns 0.
 create or replace function public.add_to_inventory(
   p_household_id uuid,
   p_rows jsonb,
   p_source text,
-  p_receipt_id uuid default null
+  p_receipt_id uuid default null,
+  p_purchase_id uuid default null
 )
 returns integer
 language plpgsql
@@ -160,6 +163,10 @@ declare
 begin
   if not public.is_household_member(p_household_id) then
     raise exception 'Not a member of this household';
+  end if;
+
+  if exists (select 1 from public.purchases where id = p_purchase_id) then
+    return 0;
   end if;
 
   for r in
@@ -205,9 +212,9 @@ begin
 
   if v_count > 0 then
     insert into public.purchases
-      (household_id, source, receipt_id, total, item_count, items, created_by)
+      (id, household_id, source, receipt_id, total, item_count, items, created_by)
     values
-      (p_household_id, p_source, p_receipt_id, v_total, v_count, v_clean, auth.uid());
+      (coalesce(p_purchase_id, gen_random_uuid()), p_household_id, p_source, p_receipt_id, v_total, v_count, v_clean, auth.uid());
   end if;
 
   if p_receipt_id is not null then
@@ -256,11 +263,11 @@ $$;
 
 revoke execute on function public.get_or_create_shopping_list(uuid) from public, anon;
 revoke execute on function public.set_display_name(text) from public, anon;
-revoke execute on function public.add_to_inventory(uuid, jsonb, text, uuid) from public, anon;
+revoke execute on function public.add_to_inventory(uuid, jsonb, text, uuid, uuid) from public, anon;
 revoke execute on function public.checkout_shopping_list(uuid, jsonb) from public, anon;
 grant execute on function public.get_or_create_shopping_list(uuid) to authenticated;
 grant execute on function public.set_display_name(text) to authenticated;
-grant execute on function public.add_to_inventory(uuid, jsonb, text, uuid) to authenticated;
+grant execute on function public.add_to_inventory(uuid, jsonb, text, uuid, uuid) to authenticated;
 grant execute on function public.checkout_shopping_list(uuid, jsonb) to authenticated;
 
 -- ============================================================

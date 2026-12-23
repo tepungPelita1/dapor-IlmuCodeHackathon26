@@ -1,15 +1,18 @@
-import AuthFlipCard from "../components/AuthFlipCard";
+import type { Metadata } from "next";
+import { safeNext } from "@/lib/invite";
+import AuthForm from "../components/AuthForm";
+import AuthLayout from "../components/AuthLayout";
 
-// Auth flip card — mula di sisi daftar, boleh flip ke log masuk.
-export default function SignupPage() {
+export const metadata: Metadata = { title: "Daftar" };
+
+// reads ?next= on the server so the form works from the first paint
+export const instant = false;
+
+export default async function SignupPage({ searchParams }: PageProps<"/signup">) {
+  const { next } = await searchParams;
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center px-5 py-10">
-      <AuthFlipCard
-        initial="signup"
-        errorMessages={{
-          "1": "Pendaftaran gagal — email mungkin sudah digunakan.",
-        }}
-      />
-    </main>
+    <AuthLayout>
+      <AuthForm mode="signup" next={safeNext(next)} />
+    </AuthLayout>
   );
 }

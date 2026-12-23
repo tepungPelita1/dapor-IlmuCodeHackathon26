@@ -1,88 +1,118 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { requireHousehold } from "@/lib/household";
-import { normalizeItemName } from "@/lib/types";
+import { actionContext, fail, NO_SESSION, refresh } from "@/lib/action-context";
+import { normalizeItemName, type ActionResult, type Item } from "@/lib/types";
 
-export async function addItem(formData: FormData) {
-  const household = await requireHousehold();
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+/** Add to the inventory (merging same name + unit). `price` = total paid. */
+export async function addItem(input: {
+  name: string;
+  quantity: number;
+  unit: string | null;
+  price: number | null;
+}): Promise<ActionResult> {
+  const ctx = await actionContext();
+  if (!ctx) return NO_SESSION;
+  if (!normalizeItemName(input.name)) {
+    return { ok: false, error: "Nama barang diperlukan." };
+  }
 
-  const name = normalizeItemName(String(formData.get("name") ?? ""));
-  if (!name) return;
+  const { error } = await ctx.supabase.rpc("add_to_inventory", {
+    p_household_id: ctx.household.id,
+    p_rows: [input],
+    p_source: "manual",
+  });
+  if (error) return fail("addItem", error, "Gagal menambah barang. Cuba lagi.");
 
-  const quantity = Number(formData.get("quantity") ?? 1) || 1;
-  const unitRaw = String(formData.get("unit") ?? "").trim();
-  const unit = unitRaw || null;
-  const priceRaw = String(formData.get("price") ?? "").trim();
-  const price = priceRaw ? Number(priceRaw) || null : null;
+  refresh();
+  return { ok: true, data: undefined };
+}
 
-  // merge into an existing item with the same name instead of duplicating
-  const { data: existing } = await supabase
+/** Edit an item. `price` here is per unit. Quantity 0 means "habis". */
+export async function updateItem(
+  id: string,
+  input: {
+    name: string;
+    quantity: number;
+    unit: string | null;
+    price: number | null;
+  }
+): Promise<ActionResult> {
+  const ctx = await actionContext();
+  if (!ctx) return NO_SESSION;
+  const name = normalizeItemName(input.name);
+  if (!name) return { ok: false, error: "Nama barang diperlukan." };
+  if (!Number.isFinite(input.quantity) || input.quantity < 0) {
+    return { ok: false, error: "Kuantiti tidak sah." };
+  }
+
+  const { data, error } = await ctx.supabase
     .from("items")
-    .select("id, quantity, price")
-    .eq("household_id", household.id)
-    .ilike("name", name)
-    .maybeSingle();
-
-  if (existing) {
-    await supabase
-      .from("items")
-      .update({
-        quantity: existing.quantity + quantity,
-        price: price ?? existing.price,
-        last_purchased_at: new Date().toISOString(),
-      })
-      .eq("id", existing.id);
-  } else {
-    await supabase.from("items").insert({
-      household_id: household.id,
+    .update({
       name,
-      quantity,
-      unit,
-      price,
-      last_purchased_at: new Date().toISOString(),
-      created_by: user.id,
-    });
-  }
+      quantity: input.quantity,
+      unit: input.unit?.trim() || null,
+      price: input.price !== null && input.price >= 0 ? input.price : null,
+    })
+    .eq("id", id)
+    .select("id");
+  if (error) return fail("updateItem", error, "Gagal menyimpan. Cuba lagi.");
+  if (data.length === 0) return { ok: false, error: "Barang ini sudah dipadam." };
 
-  revalidatePath("/");
-  revalidatePath("/inventori");
+  refresh();
+  return { ok: true, data: undefined };
 }
 
-export async function updateItemQuantity(formData: FormData) {
-  await requireHousehold();
-  const supabase = await createClient();
-
-  const id = String(formData.get("id") ?? "");
-  const quantity = Number(formData.get("quantity") ?? 0);
-  if (!id) return;
-
-  if (quantity <= 0) {
-    await supabase.from("items").delete().eq("id", id);
-  } else {
-    await supabase.from("items").update({ quantity }).eq("id", id);
+/** Quantity 0 keeps the item, shown as "habis". */
+export async function setItemQuantity(
+  id: string,
+  quantity: number
+): Promise<ActionResult> {
+  const ctx = await actionContext();
+  if (!ctx) return NO_SESSION;
+  if (!Number.isFinite(quantity) || quantity < 0) {
+    return { ok: false, error: "Kuantiti tidak sah." };
   }
 
-  revalidatePath("/");
-  revalidatePath("/inventori");
+  const { data, error } = await ctx.supabase
+    .from("items")
+    .update({ quantity })
+    .eq("id", id)
+    .select("id");
+  if (error) return fail("setItemQuantity", error, "Gagal menukar kuantiti.");
+  if (data.length === 0) return { ok: false, error: "Barang ini sudah dipadam." };
+
+  refresh();
+  return { ok: true, data: undefined };
 }
 
-export async function deleteItem(formData: FormData) {
-  await requireHousehold();
-  const supabase = await createClient();
+export async function deleteItem(id: string): Promise<ActionResult> {
+  const ctx = await actionContext();
+  if (!ctx) return NO_SESSION;
 
-  const id = String(formData.get("id") ?? "");
-  if (!id) return;
+  const { error } = await ctx.supabase.from("items").delete().eq("id", id);
+  if (error) return fail("deleteItem", error, "Gagal memadam barang.");
 
-  await supabase.from("items").delete().eq("id", id);
+  refresh();
+  return { ok: true, data: undefined };
+}
 
-  revalidatePath("/");
-  revalidatePath("/inventori");
+/** Undo for deleteItem: puts the same row back. */
+export async function restoreItem(item: Item): Promise<ActionResult> {
+  const ctx = await actionContext();
+  if (!ctx) return NO_SESSION;
+
+  const { error } = await ctx.supabase.from("items").insert({
+    id: item.id,
+    household_id: ctx.household.id,
+    name: normalizeItemName(item.name),
+    quantity: item.quantity,
+    unit: item.unit,
+    price: item.price,
+    last_purchased_at: item.last_purchased_at,
+    created_by: ctx.userId,
+  });
+  if (error) return fail("restoreItem", error, "Gagal memulihkan barang.");
+
+  refresh();
+  return { ok: true, data: undefined };
 }

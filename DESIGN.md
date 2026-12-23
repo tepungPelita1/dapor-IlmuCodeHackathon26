@@ -26,9 +26,10 @@
 | `--surface-2` | `#EEF0F4` | Hover / pressed pada surface |
 | `--ink` | `#1E2440` | Teks utama, butang utama (navy) |
 | `--ink-2` | `#5B6178` | Teks sekunder |
-| `--ink-3` | `#9AA0B4` | Placeholder, label kecil, ikon nav tak aktif |
+| `--ink-3` | `#6F7690` | Placeholder, label kecil, ikon nav tak aktif |
 | `--line` | `#E8EAF0` | Garisan pemisah (guna jarang) |
 | `--accent` | `#7C7FF2` | Butang tengah nav (Imbas), focus ring, link |
+| `--accent-ink` | `#5054CF` | Teks & link aksen (kontras 4.5:1) |
 | `--accent-soft` | `#ECEBFF` | Latar chip terpilih, highlight |
 
 ### Pastel kategori (tile & header)
@@ -172,7 +173,7 @@ Tinggi 48, latar `--surface`, tiada border, radius `--r-md`. Focus: ring 2px `--
 ### Bottom nav
 
 - Latar putih, `border-top: 1px var(--line)`, tinggi 64 + `env(safe-area-inset-bottom)`.
-- 5 slot: **Inventori · Senarai · [Imbas] · Resepi · Dapur** (Dapur = tetapan, kod jemputan, ahli).
+- 5 slot: **Utama · Inventori · [Imbas] · Senarai · Resepi**. Dapur (tetapan, kod jemputan, ahli) dibuka dari avatar di Utama; ada dalam sidebar di desktop.
 - Tengah: butang bulat 56px `--accent` dengan ikon kamera putih, naik `-12px`, `--shadow-float`.
 - Aktif: ikon & label `--ink`; tak aktif: `--ink-3`. Tiada label di bawah butang Imbas.
 
@@ -248,54 +249,9 @@ Pil navy di atas bottom nav, teks putih, ikon ✓, hilang selepas 2.5s. Contoh: 
 
 ---
 
-## 11. Token dalam Tailwind v4 (`src/app/globals.css`)
+## 11. Token dalam Tailwind v4
 
-```css
-@import "tailwindcss";
-
-@theme {
-  --color-bg: #ffffff;
-  --color-surface: #f6f7f9;
-  --color-surface-2: #eef0f4;
-  --color-ink: #1e2440;
-  --color-ink-2: #5b6178;
-  --color-ink-3: #9aa0b4;
-  --color-line: #e8eaf0;
-  --color-accent: #7c7ff2;
-  --color-accent-soft: #ecebff;
-
-  --color-meat: #fbe0e0;    --color-meat-ink: #b4474b;
-  --color-fish: #dce9fb;    --color-fish-ink: #3a6bb0;
-  --color-veg: #e6f4d7;     --color-veg-ink: #4e8a2c;
-  --color-dry: #fcebd3;     --color-dry-ink: #a86a1e;
-  --color-dairy: #fff6cc;   --color-dairy-ink: #9a7b12;
-  --color-sauce: #f6e1f2;   --color-sauce-ink: #9b4a8c;
-
-  --color-success: #3fa34d; --color-success-soft: #e3f4e5;
-  --color-warning: #e0962b; --color-warning-soft: #fdf1de;
-  --color-danger: #e0524f;  --color-danger-soft: #fde6e5;
-
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
-
-  --shadow-card: 0 1px 2px rgb(30 36 64 / .04), 0 4px 14px rgb(30 36 64 / .06);
-  --shadow-float: 0 8px 24px rgb(124 127 242 / .35);
-
-  --font-sans: var(--font-jakarta), system-ui, sans-serif;
-  --ease-soft: cubic-bezier(.2, .8, .2, 1);
-}
-
-body {
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-}
-```
-
-Guna: `bg-surface`, `text-ink-2`, `rounded-lg`, `shadow-card`, `bg-veg text-veg-ink`.
-Dalam `layout.tsx`: tukar Geist → `Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] })`, dan `body` className `bg-bg text-ink` (bukan `bg-neutral-50`).
+Sumber sebenar: `src/app/globals.css`. Guna `bg-surface`, `text-ink-2`, `rounded-lg`, `shadow-card`, `bg-veg text-veg-ink`; jangan tulis hex terus dalam komponen.
 
 ---
 

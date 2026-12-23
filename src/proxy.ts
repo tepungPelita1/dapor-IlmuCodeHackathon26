@@ -1,5 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNext, withNext } from "@/lib/invite";
 
 const PUBLIC_PATHS = ["/login", "/signup"];
 
@@ -29,21 +31,36 @@ export async function proxy(request: NextRequest) {
 
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
+  // auth server unreachable: we can't tell who this is, so let the page show
+  // its error screen instead of bouncing a signed-in user to login
+  if (isAuthRetryableFetchError(error)) return response;
 
-  const { pathname } = request.nextUrl;
-  const isPublic = PUBLIC_PATHS.some((p) => pathname.startsWith(p));
+  const { pathname, search, searchParams } = request.nextUrl;
+  const isPublic = PUBLIC_PATHS.includes(pathname);
+
+  const redirectTo = (path: string) => {
+    const redirect = NextResponse.redirect(new URL(path, request.url));
+    // a token refreshed above must reach the browser on redirects too
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
+  };
+
+  if (!user && pathname.startsWith("/api/")) {
+    return NextResponse.json(
+      { error: "Sesi tamat. Log masuk semula." },
+      { status: 401 }
+    );
+  }
 
   if (!user && !isPublic) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    return NextResponse.redirect(url);
+    // remember the page (an invite link, say) so login can return to it
+    return redirectTo(withNext("/login", safeNext(pathname + search)));
   }
 
   if (user && isPublic) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/";
-    return NextResponse.redirect(url);
+    return redirectTo(safeNext(searchParams.get("next")));
   }
 
   return response;

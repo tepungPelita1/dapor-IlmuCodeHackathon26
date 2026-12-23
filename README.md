@@ -11,27 +11,38 @@ Dapur digital keluarga — inventori auto dari resit, cadangan resepi ikut baran
 - **Vercel** — hosting, region Singapore
 - Domain: `dapor.ajamlab.my`
 
-## Branches / pembahagian tugas
-
-| Branch | Owner | Skop |
-|--------|-------|------|
-| `feat/scan-receipt` | Iffat | Upload gambar → `/api/scan-receipt` (vision LLM) → skrin review → commit ke inventori |
-| `feat/recipe-suggest` | Aizam | Inventori → `/api/suggest-recipes` (LLM BM) → 3 resepi + bahan kurang → tambah ke senarai beli |
-| `feat/household-realtime` | Kirin | Household create/join (invite code), realtime sync senarai belian, dashboard |
-| `feat/shared-ui` | Sokongan | Skrin review, komponen kongsi (card, badge sumber, layout, bottom nav) |
-
-Merge ke `main` melalui PR.
-
 ## Setup
 
 ```bash
 git clone https://github.com/tepungPelita1/dapor-IlmuCodeHackathon26.git
 cd dapor-IlmuCodeHackathon26
 npm install
-cp .env.example .env.local   # isi dengan nilai Supabase + ILMU dari team lead
+cp .env.example .env.local   # isi nilai Supabase + ILMU
 ```
 
-Skema database: jalankan `supabase/migrations/001_initial_schema.sql` dalam **Supabase SQL Editor** (sudah diaplikasikan pada project produksi oleh team lead).
+### Jalankan secara lokal (tanpa Supabase online)
+
+Perlu Docker Desktop dan [Supabase CLI](https://supabase.com/docs/guides/cli).
+
+```bash
+npm run db:start    # Supabase lokal + data demo
+npm run dev:local   # http://localhost:3000
+```
+
+Akaun demo (lokal sahaja): `ibu@dapor.test` atau `kirin@dapor.test`, kata laluan `dapor-lokal`.
+`npm run db:reset` memulangkan data demo asal.
+
+### Guna Supabase online
+
+Ikut [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md), kemudian `npm run dev`.
+
+### Semakan
+
+```bash
+npm run lint
+npm test
+npm run build
+```
 
 ## Konvensyen
 

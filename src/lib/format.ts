@@ -1,0 +1,71 @@
+// Display + parsing helpers. No imports, so `npm test` can load it directly.
+
+export function formatRM(amount: number): string {
+  return `RM${amount.toLocaleString("en-MY", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+/** 1.5 + "kg" → "1.5 kg"; hides float noise. */
+export function formatQty(quantity: number, unit: string | null): string {
+  const q = String(Math.round(Number(quantity) * 100) / 100);
+  return unit ? `${q} ${unit}` : q;
+}
+
+/** "500 g" → {500, "g"}; ranges use the upper bound; free text → 1. */
+export function parseQuantity(text: string): {
+  quantity: number;
+  unit: string | null;
+} {
+  const m = text
+    .trim()
+    .match(/^(\d+(?:[.,]\d+)?)(?:\s*(\/|-|–)\s*(\d+(?:[.,]\d+)?))?\s*(.*)$/);
+  if (!m) return { quantity: 1, unit: null };
+  const a = Number(m[1].replace(",", "."));
+  const b = m[3] ? Number(m[3].replace(",", ".")) : null;
+  const quantity = b === null ? a : m[2] === "/" ? a / b : b;
+  return {
+    quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : 1,
+    unit: m[4].trim() || null,
+  };
+}
+
+/** Running low, judged by what the unit measures. */
+export function isLow(item: { quantity: number; unit: string | null }): boolean {
+  const unit = (item.unit ?? "").toLowerCase();
+  if (["kg", "l", "liter", "litre"].includes(unit)) return item.quantity <= 0.5;
+  if (["g", "gram", "ml"].includes(unit)) return item.quantity <= 100;
+  return item.quantity <= 1;
+}
+
+// Servers run in UTC. Malaysia is UTC+8 with no DST: shift, then read getUTC*.
+function toMalaysia(date: Date): Date {
+  return new Date(date.getTime() + 8 * 60 * 60 * 1000);
+}
+
+/** Months since year 0 in Malaysian time — comparable across years. */
+export function malaysiaMonth(date: Date): number {
+  const d = toMalaysia(date);
+  return d.getUTCFullYear() * 12 + d.getUTCMonth();
+}
+
+const MONTHS = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"];
+
+export function monthLabel(month: number): string {
+  return MONTHS[((month % 12) + 12) % 12];
+}
+
+/** "23 Dis" in Malaysian time. */
+export function formatDay(iso: string): string {
+  const d = toMalaysia(new Date(iso));
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
+
+export function greeting(now: Date = new Date()): string {
+  const hour = toMalaysia(now).getUTCHours();
+  if (hour < 12) return "Selamat pagi";
+  if (hour < 14) return "Selamat tengah hari";
+  if (hour < 19) return "Selamat petang";
+  return "Selamat malam";
+}

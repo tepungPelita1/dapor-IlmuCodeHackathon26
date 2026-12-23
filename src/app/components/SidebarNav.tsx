@@ -2,69 +2,49 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  ChefHat,
-  ClipboardList,
-  Home,
-  ScanLine,
-  Settings,
-} from "lucide-react";
+import Logo from "./Logo";
+import { buttonClass } from "./ui/Button";
+import { isActive, NAV } from "./nav";
 
-// Desktop sidebar per DESIGN.md §8 — ≥1024px: nav menegak 240px,
-// butang Imbas jadi butang primary navy.
-const TABS = [
-  { href: "/", label: "Inventori", Icon: Home },
-  { href: "/senarai", label: "Senarai Belian", Icon: ClipboardList },
-  { href: "/scan", label: "Imbas resit", Icon: ScanLine },
-  { href: "/resepi", label: "Resepi", Icon: ChefHat },
-  { href: "/dapur", label: "Dapur", Icon: Settings },
-];
+const LINKS = [NAV.utama, NAV.senarai, NAV.resepi, NAV.dapur];
 
+// Desktop only (≥1024px).
 export default function SidebarNav() {
   const pathname = usePathname();
 
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
-
-  const scan = TABS[2];
-  const links = TABS.filter((t) => t.href !== "/scan");
-
   return (
-    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-white px-4 py-6 lg:flex">
-      <div className="mb-8 px-3">
-        <p className="text-[11px] font-semibold leading-[14px] text-ink-3">
-          Dapor
-        </p>
-        <p className="text-[18px] font-semibold leading-[24px] text-ink">
-          Dapur digital
-        </p>
-      </div>
+    <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r-[3px] border-accent bg-white px-4 py-6 lg:flex">
+      <Link href="/" className="px-3">
+        <Logo />
+      </Link>
 
-      <nav className="flex flex-1 flex-col gap-1">
-        {links.map((tab) => (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            className={`btn-press flex items-center gap-3 rounded-md px-3 py-2.5 text-[15px] font-semibold ${
-              isActive(tab.href)
-                ? "bg-accent-soft text-accent"
-                : "text-ink-2 hover:bg-surface"
-            }`}
-          >
-            <tab.Icon size={20} strokeWidth={1.75} />
-            {tab.label}
-          </Link>
-        ))}
+      <nav aria-label="Navigasi utama" className="mt-8 flex flex-col gap-1">
+        {LINKS.map(({ href, label, Icon }) => {
+          const active = isActive(pathname, href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={`btn-press flex h-12 items-center gap-3 rounded-md px-3 text-[17px] ${
+                active
+                  ? "bg-accent font-bold text-white"
+                  : "font-semibold text-ink-2 hover:bg-surface"
+              }`}
+            >
+              <Icon size={20} strokeWidth={active ? 2.25 : 1.75} aria-hidden />
+              {label}
+            </Link>
+          );
+        })}
       </nav>
 
       <Link
-        href={scan.href}
-        className={`btn-press mt-4 flex h-[52px] items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-white ${
-          isActive(scan.href) ? "bg-accent" : "bg-ink"
-        }`}
+        href={NAV.imbas.href}
+        className={buttonClass("primary", "lg", "mt-6 w-full")}
       >
-        <scan.Icon size={20} strokeWidth={1.75} />
-        {scan.label}
+        <NAV.imbas.Icon size={20} aria-hidden />
+        {NAV.imbas.label}
       </Link>
     </aside>
   );

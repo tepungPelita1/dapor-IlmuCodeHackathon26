@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/*.test.ts",
+    "test": "node --test \"src/**/*.test.ts\"",
     "db:start": "supabase start -x studio,imgproxy,edge-runtime,logflare,vector,postgres-meta,supavisor,mailpit",
     "db:reset": "supabase db reset"
   },

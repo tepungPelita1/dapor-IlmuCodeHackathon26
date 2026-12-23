@@ -24,7 +24,7 @@ type Show = (
 
 const ToastContext = createContext<Show>(() => {});
 
-/** `toast("3 barang masuk inventori")`, optionally with an undo action. */
+/** `toast("3 barang dah tersusun atas rak")`, optionally with an undo action. */
 export const useToast = () => useContext(ToastContext);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {

@@ -16,7 +16,7 @@ function Rows({ count }: { count: number }) {
 export default function Loading() {
   return (
     <AppShell
-      aside={<Skeleton className="hidden h-32 rounded-lg lg:block" />}
+      aside={<Skeleton className="hidden h-32 rounded-lg xl:block" />}
     >
       <PageHeader title="Nak beli" subtitle="Membuka senarai…" />
       <Skeleton className="mt-5 h-13" />

@@ -9,7 +9,7 @@ export default function ScanLoading() {
       <PageHeader title="Imbas resit" />
       <SplitLayout
         className="mt-6"
-        left={<Skeleton className="h-[300px] rounded-xl lg:h-[460px]" />}
+        left={<Skeleton className="h-[300px] lg:h-[460px]" />}
         right={
           <div className="space-y-3">
             <Skeleton className="h-13" />

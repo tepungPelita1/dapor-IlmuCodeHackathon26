@@ -85,7 +85,7 @@ export default function SenaraiClient({
     userId && names[userId] ? `oleh ${names[userId]}` : undefined;
 
   const boughtPanel = (
-    <section aria-labelledby="dah-beli" className="lg:sticky lg:top-10">
+    <section aria-labelledby="dah-beli" className="xl:sticky xl:top-10">
       {bought.length > 0 ? (
         <>
           <h2 id="dah-beli" className="text-[20px] leading-6 font-bold">
@@ -106,20 +106,20 @@ export default function SenaraiClient({
             ))}
           </ul>
           {/* docked on top of the bottom nav */}
-          <div className="sticky bottom-[calc(67px+env(safe-area-inset-bottom))] bg-white pt-3 pb-3 lg:bottom-0 lg:pb-4">
+          <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] -mx-5 bg-white px-5 py-3 lg:bottom-0 lg:mx-0 lg:px-0 xl:static">
             <Button onClick={() => setCheckoutOpen(true)} className="w-full">
-              Masuk inventori ({bought.length})
+              Susun atas rak ({bought.length})
             </Button>
           </div>
         </>
       ) : (
-        <div className="hidden border-t-[3px] border-accent pt-5 lg:block">
+        <div className="hidden border-t-[3px] border-accent pt-5 xl:block">
           <h2 id="dah-beli" className="text-[20px] leading-6 font-bold">
             Dah beli
           </h2>
           <p className="mt-1.5 text-[16px] leading-[23px] text-ink-2">
-            Barang yang ditanda akan berkumpul di sini, sedia untuk masuk
-            inventori.
+            Barang yang ditanda akan berkumpul di sini, sedia untuk
+            disusun atas rak.
           </p>
         </div>
       )}
@@ -163,7 +163,7 @@ export default function SenaraiClient({
         <EmptyState
           art="/food/party-popper.png"
           title="Semua dah dibeli"
-          body="Tinggal masukkan barang ke inventori."
+          body="Tinggal susun barang atas rak."
         />
       ) : (
         // a paper held to the fridge door by a magnet

@@ -116,7 +116,7 @@ export default function PantryPicker({
       </section>
 
       {/* phones: docked on top of the bottom nav */}
-      <div className="sticky bottom-[calc(67px+env(safe-area-inset-bottom))] z-10 -mx-5 flex gap-2 bg-white px-5 pt-3 pb-3 lg:top-10 lg:bottom-auto lg:mx-0 lg:block lg:border-t-[3px] lg:border-accent lg:px-0 lg:pt-5">
+      <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 -mx-5 flex gap-2 bg-white px-5 pt-3 pb-3 lg:top-10 lg:bottom-auto lg:mx-0 lg:block lg:border-t-[3px] lg:border-accent lg:px-0 lg:pt-5">
         <h2 className="hidden text-[20px] leading-6 font-bold lg:block">Masa memasak</h2>
         <button
           type="button"

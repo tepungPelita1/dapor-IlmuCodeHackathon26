@@ -121,7 +121,7 @@ export default function ReviewView({ scan }: { scan: Scan }) {
         </Button>
 
         {/* solid down to the nav, so rows never show underneath */}
-        <div className="sticky bottom-[calc(67px+env(safe-area-inset-bottom))] z-10 -mx-5 mt-2 bg-white px-5 pt-3 pb-4 lg:bottom-0 lg:-mx-1 lg:px-1 lg:pb-5">
+        <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 -mx-5 mt-2 bg-white px-5 pt-3 pb-4 lg:bottom-0 lg:-mx-1 lg:px-1 lg:pb-5">
           {saveError || problems > 0 ? (
             <p role="alert" className="mb-2 text-[15px] leading-5 font-semibold text-danger">
               {saveError ?? `${problems} baris perlu dibetulkan dahulu.`}

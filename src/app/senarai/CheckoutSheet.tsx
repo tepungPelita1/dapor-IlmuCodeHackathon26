@@ -58,17 +58,17 @@ export default function CheckoutSheet({
 
     const moved = result.data;
     const missed = bought.length - moved;
-    if (missed <= 0) toast(`${moved} barang masuk inventori`);
-    else if (moved === 0) toast("Barang ini dah dimasukkan lebih awal");
-    else toast(`${moved} barang masuk inventori. ${missed} lagi dah dimasukkan lebih awal`);
+    if (missed <= 0) toast(`${moved} barang dah tersusun atas rak`);
+    else if (moved === 0) toast("Tiada yang disusun. Ahli lain dah ubah senarai ini.");
+    else toast(`${moved} barang dah tersusun atas rak. ${missed} lagi dah diubah ahli lain`);
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="Masuk inventori">
+    <Sheet open={open} onClose={onClose} title="Susun atas rak">
       {items.length === 0 ? (
         <>
           <p className="text-[16px] leading-[23px] text-ink-2">
-            Semua barang yang dibeli dah masuk inventori.
+            Semua barang yang dibeli dah tersusun atas rak.
           </p>
           <Button variant="secondary" onClick={onClose} className="mt-5 w-full">
             Tutup
@@ -138,7 +138,7 @@ export default function CheckoutSheet({
               pending={sending !== null}
               className="mt-3 w-full"
             >
-              {sending ? "Memasukkan…" : `Masukkan ${items.length} barang`}
+              {sending ? "Menyusun…" : `Susun ${items.length} barang atas rak`}
             </Button>
           </div>
         </form>

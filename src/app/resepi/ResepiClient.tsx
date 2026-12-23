@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ScanLine } from "lucide-react";
 import { ingredientStatus, QUICK_MINUTES } from "@/lib/recipe-parse";
 import type { RecipeSuggestion } from "@/lib/types";
-import Button, { buttonClass } from "../components/ui/Button";
+import Button, { buttonClass, chipClass } from "../components/ui/Button";
 import EmptyState from "../components/ui/EmptyState";
 import PageHeader from "../components/ui/PageHeader";
 import Sheet from "../components/ui/Sheet";
@@ -107,7 +107,7 @@ export default function ResepiClient({
     content = (
       <>
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-[18px] leading-6 font-semibold tabular-nums">
+          <h2 className="text-[20px] leading-6 font-bold tabular-nums">
             {recipes.length} cadangan untuk anda
           </h2>
           <Button variant="secondary" size="sm" onClick={() => setPicking(true)}>
@@ -115,7 +115,7 @@ export default function ResepiClient({
           </Button>
         </div>
         {cards(recipes)}
-        <p className="mt-6 text-[13px] leading-[18px] text-ink-2">
+        <p className="mt-6 text-[15px] leading-5 text-ink-2">
           Dicadang oleh AI. Semak bahan jika ada alahan dalam keluarga.
         </p>
       </>
@@ -152,11 +152,7 @@ export default function ResepiClient({
       type="button"
       aria-pressed={tab === value}
       onClick={() => setTab(value)}
-      className={`btn-press h-11 rounded-full px-5 text-[15px] font-semibold tabular-nums ${
-        tab === value
-          ? "bg-accent-soft text-accent-ink"
-          : "bg-surface text-ink-2 hover:bg-surface-2"
-      }`}
+      className={chipClass(tab === value, "tabular-nums")}
     >
       {label}
     </button>
@@ -170,7 +166,7 @@ export default function ResepiClient({
 
       {/* hidden, not removed: closing a recipe returns to the same spot */}
       <div hidden={fullPage}>
-        <PageHeader title="Resepi" subtitle="Masak apa hari ini?" />
+        <PageHeader title="Masak apa hari ini?" />
         <div role="group" aria-label="Paparan resepi" className="mt-5 flex gap-2">
           {tabButton("cadangan", "Cadangan")}
           {tabButton(
@@ -181,7 +177,7 @@ export default function ResepiClient({
         {tab === "cadangan" && error && !loading ? (
           <div
             role="alert"
-            className="mt-5 flex animate-rise flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md bg-danger-soft px-4 py-3 text-[15px] leading-[22px] font-medium"
+            className="mt-5 flex animate-rise flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md bg-danger-soft px-4 py-3 text-[16px] leading-[22px] font-medium"
           >
             {error.message}
             {error.signedOut ? (

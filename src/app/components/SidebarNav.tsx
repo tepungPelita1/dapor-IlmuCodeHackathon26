@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Logo from "./Logo";
 import { buttonClass } from "./ui/Button";
 import { isActive, NAV } from "./nav";
 
@@ -14,17 +14,8 @@ export default function SidebarNav() {
 
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r-[3px] border-accent bg-white px-4 py-6 lg:flex">
-      <Link href="/" className="flex items-center gap-2.5 px-3">
-        <Image
-          src="/icon-192.png"
-          alt=""
-          width={36}
-          height={36}
-          className="rounded-sm"
-        />
-        <span className="text-[20px] font-extrabold tracking-[-0.02em]">
-          Dapor
-        </span>
+      <Link href="/" className="px-3">
+        <Logo />
       </Link>
 
       <nav aria-label="Navigasi utama" className="mt-8 flex flex-col gap-1">

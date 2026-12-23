@@ -56,10 +56,10 @@ function EditForm({ item, addedBy, onSave, onDelete, onClose }: Props) {
     <form onSubmit={save}>
       <div className="flex items-center gap-3">
         <FoodTile name={item.name} size={64} />
-        <p className="min-w-0 text-[15px] leading-[22px] text-ink-2">
+        <p className="min-w-0 text-[17px] leading-6 text-ink-2">
           {formatQty(item.quantity, item.unit)}
           {addedBy ? (
-            <span className="block text-[13px] leading-[18px]">
+            <span className="block text-[15px] leading-5">
               Ditambah oleh {addedBy}
             </span>
           ) : null}
@@ -68,7 +68,7 @@ function EditForm({ item, addedBy, onSave, onDelete, onClose }: Props) {
 
       <div className="mt-5 grid grid-cols-2 gap-3">
         <div>
-          <p className="mb-1.5 text-[13px] leading-[1.5] font-medium text-ink-2">
+          <p className="mb-1.5 text-[15px] leading-[1.5] font-semibold text-ink">
             Kuantiti
           </p>
           <Stepper
@@ -89,7 +89,7 @@ function EditForm({ item, addedBy, onSave, onDelete, onClose }: Props) {
       </div>
 
       {error ? (
-        <p role="alert" className="mt-3 text-[13px] font-medium text-danger">
+        <p role="alert" className="mt-3 text-[15px] font-medium text-danger">
           {error}
         </p>
       ) : null}

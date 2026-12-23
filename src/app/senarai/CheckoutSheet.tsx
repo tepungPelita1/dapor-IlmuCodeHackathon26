@@ -67,7 +67,7 @@ export default function CheckoutSheet({
     <Sheet open={open} onClose={onClose} title="Masuk inventori">
       {items.length === 0 ? (
         <>
-          <p className="text-[15px] leading-[22px] text-ink-2">
+          <p className="text-[16px] leading-[23px] text-ink-2">
             Semua barang yang dibeli dah masuk inventori.
           </p>
           <Button variant="secondary" onClick={onClose} className="mt-5 w-full">
@@ -76,7 +76,7 @@ export default function CheckoutSheet({
         </>
       ) : (
         <form onSubmit={submit}>
-          <p className="text-[15px] leading-[22px] text-ink-2">
+          <p className="text-[16px] leading-[23px] text-ink-2">
             Tulis jumlah bayaran setiap barang kalau nak simpan harga. Boleh
             dibiarkan kosong.
           </p>
@@ -85,10 +85,10 @@ export default function CheckoutSheet({
               <li key={item.id} className="flex items-center gap-3">
                 <FoodTile name={item.name} />
                 <div className="min-w-0 flex-1">
-                  <p className="line-clamp-2 text-[15px] leading-5 font-semibold break-words">
+                  <p className="line-clamp-2 text-[17px] leading-[21px] font-semibold break-words">
                     {sentence(item.name)}
                   </p>
-                  <p className="text-[13px] leading-[18px] text-ink-2 tabular-nums">
+                  <p className="text-[14px] leading-[18px] text-ink-2 tabular-nums">
                     {formatQty(item.quantity, item.unit)}
                   </p>
                 </div>
@@ -121,14 +121,14 @@ export default function CheckoutSheet({
           <div className="sticky bottom-0 mt-3 bg-white pt-3">
             <p className="flex items-baseline justify-between gap-3">
               <span className="text-[15px] font-medium text-ink-2">Jumlah</span>
-              <span className="text-[22px] leading-7 font-bold tabular-nums">
+              <span className="text-[26px] leading-8 font-extrabold tabular-nums">
                 {formatRM(total)}
               </span>
             </p>
             {error ? (
               <p
                 role="alert"
-                className="mt-3 rounded-md bg-danger-soft px-4 py-3 text-[13px] leading-[18px] font-medium text-danger"
+                className="mt-3 rounded-md bg-danger-soft px-4 py-3 text-[15px] leading-5 font-medium text-danger"
               >
                 {error}
               </p>

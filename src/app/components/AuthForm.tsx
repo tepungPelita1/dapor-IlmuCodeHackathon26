@@ -41,7 +41,7 @@ function PasswordField({ isNew }: { isNew: boolean }) {
     <div>
       <label
         htmlFor={id}
-        className="mb-1.5 block text-[13px] font-medium text-ink-2"
+        className="mb-1.5 block text-[15px] font-semibold text-ink"
       >
         Kata laluan
       </label>
@@ -62,13 +62,13 @@ function PasswordField({ isNew }: { isNew: boolean }) {
           type="button"
           onClick={() => setShown(!shown)}
           aria-label={shown ? "Sembunyikan kata laluan" : "Tunjukkan kata laluan"}
-          className="btn-press absolute top-0.5 right-1 flex size-11 items-center justify-center rounded-full text-ink-2"
+          className="btn-press absolute top-1/2 right-1 -translate-y-1/2 flex size-11 items-center justify-center rounded-md text-ink-2"
         >
           <Icon size={20} strokeWidth={1.75} aria-hidden />
         </button>
       </div>
       {isNew ? (
-        <span id={`${id}-hint`} className="mt-1 block text-[13px] text-ink-3">
+        <span id={`${id}-hint`} className="mt-1.5 block text-[15px] text-ink-2">
           Sekurang-kurangnya 6 aksara.
         </span>
       ) : null}
@@ -91,20 +91,20 @@ export default function AuthForm({
   if (state.confirmEmail) {
     return (
       <div role="status" className="animate-rise">
-        <span className="flex size-24 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
+        <span className="flex size-24 items-center justify-center rounded-md border-[3px] border-accent text-accent">
           <MailCheck size={44} strokeWidth={1.75} aria-hidden />
         </span>
-        <h1 className="mt-6 text-[28px] leading-[34px] font-bold tracking-[-0.02em]">
+        <h1 className="mt-6 text-[31px] leading-[33px] font-extrabold tracking-[-0.01em]">
           Semak email anda
         </h1>
-        <p className="mt-2 text-[15px] leading-[22px] text-ink-2">
+        <p className="mt-2 text-[16px] leading-[23px] text-ink-2">
           Kami dah hantar pautan pengesahan ke{" "}
           <strong className="font-bold wrap-anywhere text-ink">
             {state.email}
           </strong>
           . Buka pautan itu, kemudian log masuk.
         </p>
-        <p className="mt-3 text-[15px] leading-[22px] text-ink-2">
+        <p className="mt-3 text-[16px] leading-[23px] text-ink-2">
           Tak jumpa? Cuba tengok dalam folder spam.
         </p>
         <Link
@@ -119,10 +119,10 @@ export default function AuthForm({
 
   return (
     <div>
-      <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-balance">
+      <h1 className="text-[31px] leading-[33px] font-extrabold tracking-[-0.01em] text-balance">
         {copy.title}
       </h1>
-      <p className="mt-1.5 text-[15px] leading-[22px] text-ink-2">
+      <p className="mt-1.5 text-[16px] leading-[23px] text-ink-2">
         {invited
           ? mode === "login"
             ? "Anda dijemput ke sebuah dapur. Log masuk, atau daftar dulu kalau belum ada akaun."
@@ -149,11 +149,11 @@ export default function AuthForm({
         </SubmitButton>
       </form>
 
-      <p className="mt-4 text-center text-[15px] text-ink-2">
+      <p className="mt-4 text-center text-[16px] text-ink-2">
         {copy.question}
         <Link
           href={withNext(copy.other.path, next)}
-          className="inline-flex h-11 items-center px-2 font-bold text-accent-ink"
+          className="inline-flex h-11 items-center px-2 font-bold text-accent-ink underline decoration-2 underline-offset-4"
         >
           {copy.other.label}
         </Link>

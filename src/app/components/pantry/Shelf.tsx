@@ -1,4 +1,5 @@
 import Container from "./Container";
+import Plank, { PlankRest } from "./Plank";
 import { categorize, type CategorySlug } from "@/lib/food-art";
 import { formatQty, isLow } from "@/lib/format";
 import type { Item } from "@/lib/types";
@@ -31,11 +32,6 @@ export default function Shelf({
   items: Item[];
   onOpen: (item: Item) => void;
 }) {
-  // bare plank so the last row still reaches the wall
-  const short = (columns: number) => (columns - (items.length % columns)) % columns;
-  const onPhone = short(4);
-  const onDesktop = short(8);
-
   return (
     <section>
       <h2 className="text-[18px] leading-6 font-bold">{label}</h2>
@@ -76,22 +72,8 @@ export default function Shelf({
             </li>
           );
         })}
-        {Array.from({ length: Math.max(onPhone, onDesktop) }, (_, i) => (
-          <li
-            key={i}
-            aria-hidden
-            className={`pt-24 lg:pt-28 ${i < onPhone ? "" : "max-lg:hidden"} ${
-              i < onDesktop ? "" : "lg:hidden"
-            }`}
-          >
-            <Plank />
-          </li>
-        ))}
+        <PlankRest count={items.length} phone={4} desktop={8} className="pt-24 lg:pt-28" />
       </ul>
     </section>
   );
-}
-
-function Plank() {
-  return <span aria-hidden className="block h-2 w-full bg-accent shadow-[0_5px_0_var(--color-line)]" />;
 }

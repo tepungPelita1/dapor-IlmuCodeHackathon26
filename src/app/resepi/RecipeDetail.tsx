@@ -28,8 +28,8 @@ export function RecipeSheetBody({ recipe, statusOf, saved, onToggleSaved, onClos
   return (
     <div className="space-y-7 pb-2">
       <div>
-        <RecipeHero recipe={recipe} className="h-[184px] rounded-lg" />
-        <div className="mt-3 flex items-center justify-between gap-3">
+        <RecipeHero recipe={recipe} className="pt-1" />
+        <div className="mt-5 flex items-center justify-between gap-3">
           <RecipeMeta recipe={recipe} />
           <BookmarkButton title={recipe.title} saved={saved} onToggle={onToggleSaved} />
         </div>
@@ -60,7 +60,7 @@ export function RecipePage({ recipe, statusOf, saved, onToggleSaved, onClose }: 
       </button>
       <div className="mt-4 grid grid-cols-[360px_minmax(0,1fr)] gap-12">
         <div className="space-y-7">
-          <RecipeHero recipe={recipe} className="h-[224px] rounded-xl" />
+          <RecipeHero recipe={recipe} className="pt-2" />
           <Ingredients recipe={recipe} statusOf={statusOf} onClose={onClose} />
         </div>
         <div className="max-w-[60ch]">
@@ -69,7 +69,7 @@ export function RecipePage({ recipe, statusOf, saved, onToggleSaved, onClose }: 
               <h1
                 ref={heading}
                 tabIndex={-1}
-                className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-balance outline-none"
+                className="text-[36px] leading-[38px] font-extrabold tracking-[-0.01em] text-balance outline-none"
               >
                 {recipe.title}
               </h1>
@@ -104,7 +104,7 @@ function Ingredients({
 
   return (
     <section>
-      <h2 className="text-[18px] leading-6 font-semibold">Bahan</h2>
+      <h2 className="text-[20px] leading-6 font-bold">Bahan</h2>
 
       {toBuy.length > 0 ? (
         <>
@@ -127,7 +127,7 @@ function Ingredients({
           </div>
         </>
       ) : (
-        <p className="mt-3 flex items-center gap-2 rounded-md bg-success-soft px-4 py-3 text-[15px] leading-[22px] font-medium">
+        <p className="mt-3 flex items-center gap-2 text-[17px] leading-6 font-semibold">
           <Check size={18} className="shrink-0 text-success" aria-hidden />
           {toCheck.length > 0 ? "Semua bahan utama ada" : "Semua bahan ada. Boleh terus masak."}
         </p>
@@ -163,7 +163,7 @@ function Group({
 }) {
   return (
     <div className="mt-5 first-of-type:mt-3">
-      <h3 className="text-[13px] leading-[18px] font-medium text-ink-2 tabular-nums">
+      <h3 className="text-[15px] leading-5 font-semibold text-ink-2 tabular-nums">
         {title} ({ingredients.length})
       </h3>
       <ul className="mt-1.5">
@@ -171,32 +171,32 @@ function Group({
           const status = statusOf(ingredient);
           const note = STATUS_NOTE[status];
           return (
-            <li key={ingredient.name} className="flex min-h-14 items-center gap-3 py-1.5">
+            <li key={ingredient.name} className="flex min-h-14 items-center gap-3 border-b-2 border-line py-2">
               {isWater(ingredient.name) ? (
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-sm bg-fish text-fish-ink">
+                <span className="flex size-11 shrink-0 items-center justify-center text-accent">
                   <Droplets size={22} aria-hidden />
                 </span>
               ) : (
                 <FoodTile name={ingredient.name} />
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-[15px] leading-[22px] font-medium break-words first-letter:uppercase">
+                <p className="text-[17px] leading-[22px] font-semibold break-words first-letter:uppercase">
                   {ingredient.name}
                 </p>
                 {ingredient.quantity ? (
-                  <p className="text-[13px] leading-[18px] text-ink-2 tabular-nums">
+                  <p className="text-[14px] leading-[18px] text-ink-2 tabular-nums">
                     {ingredient.quantity}
                   </p>
                 ) : null}
               </div>
               {status === "ada" ? (
-                <span className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-ink-2">
+                <span className="flex shrink-0 items-center gap-1 text-[15px] font-semibold text-ink-2">
                   <Check size={16} className="text-success" aria-hidden />
                   Ada
                 </span>
               ) : note ? (
                 <span
-                  className={`shrink-0 text-[13px] font-medium ${
+                  className={`shrink-0 text-[15px] font-semibold ${
                     status === "kurang" ? "text-warning" : "text-accent-ink"
                   }`}
                 >
@@ -214,13 +214,13 @@ function Group({
 function Steps({ steps }: { steps: string[] }) {
   return (
     <section>
-      <h2 className="text-[18px] leading-6 font-semibold">Cara memasak</h2>
+      <h2 className="text-[20px] leading-6 font-bold">Cara memasak</h2>
       <ol className="mt-4 space-y-5">
         {steps.map((step, i) => (
           <li key={i} className="flex gap-4">
             <span
               aria-hidden
-              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[15px] font-bold tabular-nums"
+              className="flex size-8 shrink-0 items-center justify-center rounded-md bg-accent text-[17px] font-bold text-white tabular-nums"
             >
               {i + 1}
             </span>

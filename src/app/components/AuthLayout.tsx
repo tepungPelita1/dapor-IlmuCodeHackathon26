@@ -1,83 +1,61 @@
-import Image from "next/image";
+import Logo from "./Logo";
+import Container from "./pantry/Container";
+import Plank from "./pantry/Plank";
 
-/** One step of the Dapor loop: a pastel tile, its caption only on desktop. */
-function Tile({
-  label,
-  className,
-  children,
-}: {
-  label: string;
-  className: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className={`relative flex items-center justify-center overflow-hidden rounded-lg lg:rounded-xl lg:pb-9 ${className}`}
-    >
-      {children}
-      <p className="absolute bottom-5 left-6 hidden text-[15px] leading-[22px] font-bold lg:block">
-        {label}
-      </p>
-    </div>
-  );
-}
+type Row = [name: string, quantity: number, unit: string, full: number][];
 
-/** Above the fold and sized per breakpoint, so not the shared FoodArt. */
-function Art({ food, className }: { food: string; className: string }) {
-  return (
-    <Image
-      src={`/food/${food}.png`}
-      alt=""
-      width={160}
-      height={160}
-      loading="eager"
-      className={`h-auto ${className}`}
-    />
-  );
-}
+// A kitchen mid-week: some things full, some low, one gone.
+const SHELVES: Row[] = [
+  [
+    ["susu segar", 1, "liter", 2],
+    ["telur", 10, "biji", 30],
+    ["ayam", 1.5, "kg", 1.5],
+    ["keju", 1, "pek", 1],
+    ["ikan kembung", 0.5, "kg", 0.5],
+  ],
+  [
+    ["sawi", 1, "ikat", 1],
+    ["bawang besar", 6, "biji", 6],
+    ["cili padi", 0, "g", 100],
+    ["tomato", 5, "biji", 5],
+    ["pisang", 6, "biji", 6],
+  ],
+  [
+    ["beras", 5, "kg", 10],
+    ["kicap manis", 1, "botol", 5],
+    ["gula", 600, "g", 1000],
+    ["minyak masak", 2, "kg", 3],
+    ["kopi", 1, "balang", 1],
+  ],
+];
 
-/** Receipt → pantry → recipe → shared list. */
-function Showcase({ className }: { className: string }) {
+function ShelfPicture({ rows, className }: { rows: Row[]; className: string }) {
   return (
-    <div
-      aria-hidden
-      className={`grid grid-cols-4 grid-rows-2 gap-2 lg:gap-3 ${className}`}
-    >
-      <Tile
-        label="Imbas resit"
-        className="col-span-2 row-span-2 bg-accent-soft text-accent-ink lg:row-span-1"
-      >
-        <Art food="receipt" className="w-28 lg:w-40" />
-      </Tile>
-      <Tile
-        label="Barang masuk dapur"
-        className="col-span-2 bg-veg text-veg-ink"
-      >
-        <div className="flex items-end justify-center">
-          <Art food="glass-of-milk" className="w-11 lg:w-22" />
-          <Art food="leafy-green" className="-mx-2 w-16 lg:-mx-4 lg:w-32" />
-          <Art food="egg" className="w-9 lg:w-18" />
+    <div aria-hidden className={className}>
+      {rows.map((row, i) => (
+        <div key={i}>
+          <div className="flex items-end justify-around gap-2 px-2 lg:px-4">
+            {row.map(([name, quantity, unit, full]) => (
+              <Container
+                key={name}
+                name={name}
+                quantity={quantity}
+                unit={unit}
+                full={full}
+                className="block h-auto w-1/6"
+              />
+            ))}
+          </div>
+          <Plank />
         </div>
-      </Tile>
-      <Tile
-        label="Dapat idea resepi"
-        className="bg-dry text-dry-ink lg:col-span-2"
-      >
-        <Art food="pot-of-food" className="w-14 lg:w-40" />
-      </Tile>
-      <Tile
-        label="Kongsi senarai belian"
-        className="bg-fish text-fish-ink lg:col-span-2"
-      >
-        <Art food="shopping-bags" className="w-14 lg:w-40" />
-      </Tile>
+      ))}
     </div>
   );
 }
 
 /**
- * Signed-out and first-run screens. Desktop: picture half + form half.
- * Phone: the same picture shrunk on top, unless `compact` drops it.
+ * Signed-out and first-run screens. Desktop: a wall of shelves beside the
+ * form. Phone: one shelf on top, unless `compact` drops it.
  */
 export default function AuthLayout({
   compact = false,
@@ -87,27 +65,20 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-2">
-      <div className="hidden flex-col p-3 lg:flex">
-        <p className="px-6 pt-7 pb-8 text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-balance">
-          Dari resit ke meja makan, seisi rumah tahu apa ada di dapur.
+    <div className="grid min-h-dvh lg:grid-cols-[1.15fr_1fr]">
+      <div className="hidden flex-col justify-between border-r-[3px] border-accent px-12 pt-12 pb-16 lg:flex">
+        <p className="max-w-[15ch] text-[44px] leading-[46px] font-extrabold tracking-[-0.01em] text-balance">
+          Cili padi habis pun, seisi rumah tahu.
         </p>
-        <Showcase className="flex-1" />
+        <ShelfPicture rows={SHELVES} className="mt-10 space-y-10" />
       </div>
-      <main className="mx-auto flex w-full max-w-[440px] flex-col px-5 pt-[calc(16px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))] lg:justify-center lg:py-10">
-        <div className="mb-4 flex items-center gap-2.5 lg:mb-10">
-          <Image
-            src="/icon-192.png"
-            alt=""
-            width={36}
-            height={36}
-            className="rounded-sm"
-          />
-          <span className="text-[20px] font-extrabold tracking-[-0.02em]">
-            Dapor
-          </span>
+      <main className="mx-auto flex w-full max-w-[440px] flex-col px-5 pt-[calc(20px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))] lg:justify-center lg:py-10">
+        <div className="mb-6 lg:mb-10">
+          <Logo />
         </div>
-        {compact ? null : <Showcase className="mb-7 h-44 lg:hidden" />}
+        {compact ? null : (
+          <ShelfPicture rows={SHELVES.slice(1, 2)} className="mb-9 lg:hidden" />
+        )}
         {children}
       </main>
     </div>

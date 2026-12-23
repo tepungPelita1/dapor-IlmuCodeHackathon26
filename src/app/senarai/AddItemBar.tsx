@@ -65,7 +65,7 @@ export default function AddItemBar({
             aria-label="Tambah barang"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? "ralat-tambah" : undefined}
-            placeholder="Tambah barang, cth. 2 kg ayam"
+            placeholder="Tulis barang, cth. 2 kg ayam"
             autoComplete="off"
             autoCapitalize="none"
             enterKeyHint="done"
@@ -78,7 +78,7 @@ export default function AddItemBar({
             // keep the keyboard open when the button is tapped
             onPointerDown={(event) => event.preventDefault()}
             onMouseDown={(event) => event.preventDefault()}
-            className="btn-press absolute top-1 right-1 flex size-11 items-center justify-center rounded-full bg-accent-soft text-accent-ink"
+            className="btn-press absolute top-1 right-1 flex size-11 items-center justify-center rounded-[6px] bg-accent text-white"
           >
             <Plus size={22} strokeWidth={2.25} aria-hidden />
           </button>
@@ -87,7 +87,7 @@ export default function AddItemBar({
           <p
             id="ralat-tambah"
             role="alert"
-            className="mt-2 text-[13px] leading-[18px] font-medium text-danger"
+            className="mt-2 text-[15px] leading-5 font-medium text-danger"
           >
             {error}
           </p>
@@ -101,7 +101,7 @@ export default function AddItemBar({
         <section aria-labelledby="hampir-habis" className="mt-1">
           <h2
             id="hampir-habis"
-            className="text-[13px] leading-[18px] font-medium text-ink-2"
+            className="text-[15px] leading-5 font-semibold text-ink"
           >
             Hampir habis di dapur
           </h2>
@@ -112,9 +112,10 @@ export default function AddItemBar({
                   type="button"
                   onClick={() => add(item, "")}
                   aria-label={`Tambah ${item.name} ke senarai`}
-                  className="btn-press flex h-11 items-center gap-2 rounded-full bg-surface pr-3 pl-2.5 text-[13px] font-semibold hover:bg-surface-2"
+                  className="btn-press flex h-11 items-center gap-2 rounded-md border-2 border-line bg-white pr-3 pl-2.5 text-[15px] font-semibold hover:border-accent"
                 >
-                  <FoodArt name={item.name} size={24} />
+                  {/* on this list because a quarter or less is left */}
+                  <FoodArt name={item.name} quantity={1} full={5} size={30} />
                   {sentence(item.name)}
                   <Plus size={16} className="text-ink-2" aria-hidden />
                 </button>

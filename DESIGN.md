@@ -1,265 +1,95 @@
-# Dapor — Design System
+# Dapor: sistem reka bentuk "Rak dapur"
 
-> Rujukan visual: gaya "GroceryMarket" (latar putih, kad bulat lembut, tile kategori pastel, ilustrasi makanan 3D, butang utama navy).
-> Prinsip: **bersih, mesra, cepat dibaca atas telefon sebelah tangan.** Web responsif mobile-first + PWA.
+App ini nampak macam rak dapur sebenar. Setiap barang berdiri atas rak dalam bekasnya, dan paras dalam bekas ialah stok sebenar. Orang tahu apa yang habis dengan sekali pandang, tanpa membaca nombor.
 
----
+Warna datang dari pinggan enamel: badan putih, bibir navy.
 
-## 1. Prinsip Reka Bentuk
+## 1. Prinsip
 
-1. **Putih dulu.** Latar putih, warna hanya pada tile kategori, butang dan badge. Jangan warnakan seluruh skrin.
-2. **Makanan jadi hero.** Ilustrasi/emoji 3D besar pada kad. Teks sokong gambar, bukan sebaliknya.
-3. **Satu tindakan utama setiap skrin.** Satu butang navy penuh lebar (contoh: "Sahkan & masuk inventori"). Tindakan lain guna butang kecil `+` atau ikon.
-4. **Bulat dan lembut.** Tiada sudut tajam, tiada border gelap. Pemisahan guna warna latar lembut, bukan garisan.
-5. **Bahasa Malaysia santai.** "Dapur masih kosong", "Biasa beli", "Terima kasih! Resit dah masuk."
-
----
+1. **Gambar itu data.** Balang separuh penuh bermaksud stok tinggal separuh. Jangan lukis paras hiasan.
+2. **Putih dan navy sahaja.** Warna lain datang dari makanan dalam lukisan. Jangan letak kotak berwarna di belakang makanan.
+3. **Merah bermaksud masalah.** Barang habis, tinggal sikit, ralat, atau padam. Tak pernah untuk hiasan.
+4. **Tajuk memberitahu sesuatu.** "Cili padi dah habis. Kicap manis tinggal sikit.", bukan "Selamat petang".
+5. **Satu tindakan utama setiap skrin.**
+6. **Ayat macam orang rumah bercakap.** "Dah habis", "tinggal sikit", "susun atas rak".
 
 ## 2. Warna
 
-### Token asas
+Sumber sebenar ialah `src/app/globals.css`. Guna kelas token (`bg-accent`, `text-ink-2`), bukan hex. Lukisan SVG dalam `components/pantry/` ialah satu-satunya tempat yang boleh ada hex.
 
 | Token | Hex | Guna |
 |---|---|---|
-| `--bg` | `#FFFFFF` | Latar halaman |
-| `--surface` | `#F6F7F9` | Kad item, input, tile neutral |
-| `--surface-2` | `#EEF0F4` | Hover / pressed pada surface |
-| `--ink` | `#1E2440` | Teks utama, butang utama (navy) |
-| `--ink-2` | `#5B6178` | Teks sekunder |
-| `--ink-3` | `#6F7690` | Placeholder, label kecil, ikon nav tak aktif |
-| `--line` | `#E8EAF0` | Garisan pemisah (guna jarang) |
-| `--accent` | `#7C7FF2` | Butang tengah nav (Imbas), focus ring, link |
-| `--accent-ink` | `#5054CF` | Teks & link aksen (kontras 4.5:1) |
-| `--accent-soft` | `#ECEBFF` | Latar chip terpilih, highlight |
+| `bg` | `#ffffff` | Latar semua skrin |
+| `ink` | `#14244d` | Teks utama |
+| `ink-2` | `#4c5b84` | Teks sokongan |
+| `ink-3` | `#61709a` | Placeholder |
+| `accent` | `#17306b` | Papan rak, butang utama, garis nav, fokus |
+| `line` | `#d5dded` | Garis pemisah dan bayang rak |
+| `surface`, `surface-2` | `#f1f4fa`, `#e2e8f3` | Hover, skeleton |
+| `accent-soft` | `#e6ecf7` | Baris yang baru sampai, avatar |
+| `danger`, `warning` | `#b8281f` | Habis, tinggal sikit, ralat, padam |
+| `success` | `#1f7a45` | Barang dah dibeli, berjaya |
 
-### Pastel kategori (tile & header)
+Tiada dark mode buat masa ini.
 
-| Kategori | Latar | Teks/ikon | Contoh |
-|---|---|---|---|
-| Daging & ayam | `#FBE0E0` | `#B4474B` | Ayam, daging |
-| Ikan & laut | `#DCE9FB` | `#3A6BB0` | Ikan kembung, udang |
-| Sayur & buah | `#E6F4D7` | `#4E8A2C` | Sawi, tomato |
-| Barang kering | `#FCEBD3` | `#A86A1E` | Beras, gula, tepung |
-| Tenusu & telur | `#FFF6CC` | `#9A7B12` | Susu, telur |
-| Sos & perencah | `#F6E1F2` | `#9B4A8C` | Sos cili, kicap |
-| Lain-lain | `#EEF0F4` | `#5B6178` | — |
+## 3. Huruf
 
-Header skrin kategori (cth. "Sayur & buah") guna latar pastel yang sama + corak garisan kontur nipis (SVG, `opacity: .35`).
+**Gabarito** untuk semua, melalui `next/font`.
 
-### Status
-
-| Token | Hex | Guna |
+| Guna | Saiz / tinggi baris | Berat |
 |---|---|---|
-| `--success` | `#3FA34D` / soft `#E3F4E5` | Barang ditanda beli, resit berjaya |
-| `--warning` | `#E0962B` / soft `#FDF1DE` | Kuantiti rendah |
-| `--danger` | `#E0524F` / soft `#FDE6E5` | Padam, ralat OCR |
+| Tajuk skrin | 31 / 33 | 800 |
+| Tajuk sheet, skrin kosong | 23 / 28 | 800 |
+| Nama rak, seksyen | 18 / 24 | 700 |
+| Teks biasa, nama barang dalam senarai | 16–17 / 23 | 400–600 |
+| Nama barang atas rak, label | 15 / 18 | 600 |
+| Kuantiti, meta | 14 / 18 | 400, `tabular-nums` |
 
-### Badge sumber (senarai belian)
+Paling kecil 14px. Tiada teks huruf besar semua.
 
-| Sumber | Latar | Teks | Label |
-|---|---|---|---|
-| `recipe` | `#ECEBFF` | `#5A5DD6` | Resepi |
-| `manual` | `#F6F7F9` | `#5B6178` | Manual |
-| `prediction` | `#E6F4D7` | `#4E8A2C` | Ramalan |
+## 4. Bentuk
 
-> Dark mode: **KIV.** Buang blok `prefers-color-scheme: dark` dalam `globals.css` supaya app sentiasa putih. Tukar `themeColor` dalam `layout.tsx` ke `#FFFFFF`.
+- Butang dan input: sudut 8px. Kotak: 10px. Tiada bentuk pil. Bulat penuh hanya untuk checkbox dan avatar.
+- Pemisah baris: garis 2px `line`. Jangan bungkus setiap baris dalam kad kelabu.
+- Tiada bayang kabur. Kedalaman ditunjuk dengan garis padu di bawah papan rak.
+- Sasaran sentuh sekurang-kurangnya 44px.
 
----
+## 5. Lukisan (`src/app/components/pantry/`)
 
-## 3. Tipografi
-
-- **Font:** `Plus Jakarta Sans` (Google Fonts, via `next/font/google`) — geometri bulat, sesuai gaya rujukan. Fallback: `system-ui`.
-- Nombor (harga, kuantiti): `font-variant-numeric: tabular-nums`.
-
-| Gaya | Saiz / line-height | Berat | Guna |
-|---|---|---|---|
-| Display | 28 / 34 | 700 | Tajuk skrin ("Sayur & buah"), skrin terima kasih |
-| H1 | 22 / 28 | 700 | Nama dapur, tajuk seksyen besar ("Kategori ›") |
-| H2 | 18 / 24 | 600 | Tajuk kad resepi, seksyen ("Biasa beli ›") |
-| Body | 15 / 22 | 500 | Nama item, teks biasa |
-| Small | 13 / 18 | 500 | Kuantiti, unit, meta ("1 kg / 18 RM") |
-| Caption | 11 / 14 | 600 | Label nav, badge, eyebrow (huruf biasa, bukan caps) |
-| Harga | 17 / 22 | 700 | Harga pada kad item |
-
-Tajuk seksyen diikuti chevron `›` dan boleh tekan (cth. "Kategori ›").
-
----
-
-## 4. Ruang, Radius, Bayang
-
-**Spacing (4px base):** 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40
-- Padding sisi halaman: **20px**
-- Jarak antara seksyen: **28–32px**
-- Gap grid kad: **12px**
-
-**Radius:**
-
-| Token | Nilai | Guna |
-|---|---|---|
-| `--r-sm` | 10px | Badge, chip |
-| `--r-md` | 16px | Input, butang kecil, item senarai |
-| `--r-lg` | 22px | Kad item, tile kategori |
-| `--r-xl` | 28px | Kad besar, bottom sheet, header kategori |
-| `--r-full` | 999px | Butang `+`, avatar, butang utama |
-
-**Bayang (lembut sahaja):**
-- `--shadow-card`: `0 1px 2px rgba(30,36,64,.04), 0 4px 14px rgba(30,36,64,.06)`
-- `--shadow-float`: `0 8px 24px rgba(124,127,242,.35)` — butang tengah nav & FAB sahaja
-
-Kad atas latar putih: guna border `1px var(--line)` **atau** `--shadow-card`, jangan dua-dua.
-
----
-
-## 5. Ikon & Ilustrasi
-
-- **Ikon UI:** `lucide-react`, stroke 1.75, saiz 22 (nav) / 20 (butang). Ganti emoji dalam `BottomNav.tsx`.
-- **Ilustrasi makanan:** [Fluent Emoji 3D](https://github.com/microsoft/fluentui-emoji) (lesen MIT) — paling dekat dengan gaya rujukan. Simpan PNG yang dipakai dalam `public/food/` (cth. `chicken.png`, `fish.png`, `tomato.png`).
-- Peta `category → ilustrasi` dalam satu fail (`src/lib/food-art.ts`). Item tanpa padanan guna ilustrasi kategori.
-- Ilustrasi skrin kosong/terima kasih: satu gambar besar (beg barang, periuk) 160–200px.
-
----
-
-## 6. Komponen
-
-### Butang
-
-| Varian | Gaya | Contoh |
-|---|---|---|
-| Primary | Latar `--ink`, teks putih, tinggi 52, radius full, penuh lebar | "Sahkan & masuk inventori", "Senarai saya" |
-| Secondary | Latar `--surface`, teks `--ink`, tinggi 48 | "Tambah manual" |
-| Ghost | Tiada latar, teks `--accent` | "Imbas lagi" |
-| Icon `+` | Bulat 32px, latar `--surface` (atas kad putih) atau putih (atas pastel), ikon `--ink` | Tambah ke senarai |
-| Stepper | `−  2  +` dalam pil `--surface`, tinggi 32 | Kuantiti inventori |
-| Danger | Teks `--danger`, latar `--danger-soft` | "Padam" |
-
-Pressed state: `scale(.97)` + latar lebih gelap 4%. Sasaran sentuh minimum **44×44px**.
-
-### Kad item (grid 2 lajur)
-
-```
-┌─────────────────────┐
-│      [ilustrasi]     │  ← 72–88px, tengah, latar putih
-│                      │
-│ Tomato               │  ← Body 600
-│ 1 kg                 │  ← Small, --ink-3
-│ RM 6.00        (+)   │  ← Harga + butang +
-└─────────────────────┘
-```
-Latar putih + `--shadow-card`, radius `--r-lg`, padding 14.
-
-### Tile kategori (skrol mendatar)
-
-Lebar 108, tinggi 96, latar pastel kategori, ilustrasi besar keluar sedikit dari sudut kanan atas, label di bawah kiri (Body 600). Tile terakhir separuh terpotong untuk tunjuk boleh skrol.
-
-### Kad ringkasan (atas skrin utama)
-
-Macam kad "Shopping list" rujukan: latar `--accent-soft` atau pastel hijau, radius `--r-xl`.
-Isi: label "Senarai belian" · bulatan putih dengan bilangan (cth. `4`) · deretan ilustrasi kecil barang · butang `+` navy · ilustrasi bakul di kanan.
-
-### Item senarai belian
-
-Baris penuh lebar, latar `--surface`, radius `--r-md`, tinggi ≥ 56.
-`[checkbox bulat] [ilustrasi 32] Nama · kuantiti      [badge sumber]`
-Bila ditanda: teks `line-through` + `--ink-3`, checkbox `--success`, baris turun ke bawah dengan animasi 200ms. Nama ahli yang tanda ("oleh Kirin") dalam Caption.
-
-### Kad resepi
-
-Ilustrasi/gambar atas (nisbah 4:3, radius `--r-lg`), butang bookmark bulat putih di penjuru. Bawah: nama resepi (H2), meta `⏱ 40 min · 3–4 orang`. Bahan yang tiada → chip `--warning-soft` "Kurang: santan, serai" + butang "Tambah ke senarai".
-
-### Input
-
-Tinggi 48, latar `--surface`, tiada border, radius `--r-md`. Focus: ring 2px `--accent`. Label di atas (Small, `--ink-2`).
-
-### Bottom nav
-
-- Latar putih, `border-top: 1px var(--line)`, tinggi 64 + `env(safe-area-inset-bottom)`.
-- 5 slot: **Utama · Inventori · [Imbas] · Senarai · Resepi**. Dapur (tetapan, kod jemputan, ahli) dibuka dari avatar di Utama; ada dalam sidebar di desktop.
-- Tengah: butang bulat 56px `--accent` dengan ikon kamera putih, naik `-12px`, `--shadow-float`.
-- Aktif: ikon & label `--ink`; tak aktif: `--ink-3`. Tiada label di bawah butang Imbas.
-
-### Badge
-
-Pil tinggi 22, padding 0 8, Caption 600, warna ikut jadual §2.
-
-### Bottom sheet
-
-Untuk tambah item manual / edit item. Radius atas `--r-xl`, handle kecil 36×4 `--line`, overlay `rgba(30,36,64,.35)`.
-
-### Toast
-
-Pil navy di atas bottom nav, teks putih, ikon ✓, hilang selepas 2.5s. Contoh: "3 barang masuk inventori".
-
----
-
-## 7. Skrin
-
-| Route | Skrin | Susun atur |
-|---|---|---|
-| `/` | **Inventori** | Header (logo Dapor + nama dapur + avatar ahli) → carian → kad ringkasan senarai belian → "Kategori ›" (tile skrol) → "Biasa beli ›" / "Semua barang" (grid 2 lajur) |
-| `/kategori/[slug]` *(pilihan)* | **Kategori** | Header pastel penuh dengan butang ← , tajuk Display, ilustrasi bertindih → grid kad item |
-| `/scan` | **Imbas resit** | Kawasan kamera/upload besar (latar `--surface`, radius `--r-xl`, ikon kamera) → petua ringkas → butang primary "Ambil gambar resit" |
-| `/scan` (proses) | **Membaca resit** | Gambar resit kecil + skeleton baris + teks "Sedang baca resit…" |
-| `/scan` (review) | **Semak barang** | Senarai baris boleh edit (nama, qty, unit, harga) + padam; jumlah di bawah; butang primary melekat di bawah "Sahkan & masuk inventori (8)" |
-| `/scan` (siap) | **Terima kasih** | Gaya skrin tengah rujukan: ilustrasi beg barang besar, Display "Resit dah masuk!", Small "8 barang ditambah ke dapur", deretan ilustrasi kecil dalam pil `--surface` + bulatan `--accent` bilangan, butang primary "Lihat inventori" |
-| `/senarai` | **Senarai belian** | Tajuk + bilangan, kumpulan "Belum beli" / "Dah beli", badge sumber, FAB `+` |
-| `/resepi` | **Resepi** | Butang "Cadang resepi dari dapur saya" → 3 kad resepi → butiran: bahan (ada ✓ / kurang) + langkah bernombor |
-| `/login`, `/signup` | **Auth** | Ilustrasi atas, Display "Selamat datang ke Dapor", input, butang primary |
-| `/onboarding` | **Cipta / sertai dapur** | Dua kad pilihan besar: "Cipta dapur baru" / "Masuk kod jemputan" |
-
-### Keadaan kosong & loading
-
-- Kosong: ilustrasi 160px + satu ayat + satu butang. Cth. inventori kosong → "Dapur masih kosong" + "Imbas resit pertama".
-- Loading: skeleton `--surface` dengan shimmer, bentuk sama dengan kad sebenar. Jangan guna spinner penuh skrin.
-- Ralat OCR: kad `--danger-soft`, "Resit kabur sikit. Cuba ambil gambar lagi dalam cahaya terang."
-
----
-
-## 8. Responsif (web + PWA)
-
-| Lebar | Susun atur |
+| Fail | Kerja |
 |---|---|
-| < 640px | Mobile: 1 lajur, grid kad 2 lajur, bottom nav |
-| 640–1023px | Kandungan `max-width: 560px` di tengah, grid kad 3 lajur, bottom nav kekal |
-| ≥ 1024px | Sidebar kiri 240px (nav menegak, butang Imbas jadi butang primary), kandungan `max-width: 960px`, grid kad 4 lajur, senarai belian boleh jadi panel kanan |
+| `Container.tsx` | Satu barang dalam bekasnya, penuh ikut stok |
+| `Shelf.tsx` | Satu rak: barang, papan, nama, kuantiti |
+| `Plank.tsx` | Papan rak sahaja |
+| `Scene.tsx` | Gambar untuk skrin kosong: beg, bakul, resit, periuk |
+| `src/lib/pantry-art.ts` | Nama barang → jenis bekas, warna, paras |
 
-**PWA:**
-- `manifest.webmanifest`: `name: "Dapor"`, `background_color: #FFFFFF`, `theme_color: #FFFFFF`, `display: standalone`.
-- Ikon 192/512 + maskable: logo Dapor atas latar `--accent`.
-- Hormat `safe-area-inset-*` (top untuk header, bottom untuk nav).
-- Tiada hover-only interaction; semua tindakan boleh dibuat dengan tap.
+- **Dituang** (beras, gula, kicap, minyak, susu): paras = `quantity / full_quantity`.
+- **Dikira** (telur, bawang, kotak santan): dilukis satu per satu.
+- **Habis**: balang garis putus-putus merah. Tempatnya kekal atas rak.
+- Barang yang tak dikenali dapat balang biasa. Untuk menambah lukisan, tambah satu baris dalam `BY_NAME` atau `BY_ART`.
+- Lukisan sentiasa `aria-hidden`; nama dan kuantiti mesti ada sebagai teks di sebelahnya.
 
----
+## 6. Skrin
 
-## 9. Gerakan
+| Route | Susunan |
+|---|---|
+| `/` | Ayat tentang apa yang habis, kemudian rak: Peti sejuk, Sayur dan buah, Rak kering, Lain-lain. Empat barang sebaris di telefon, lapan di desktop. Tekan barang untuk ubah kuantiti. |
+| `/scan` | Ambil gambar, semak barang satu per satu, susun atas rak |
+| `/senarai` | Tulis barang di atas, tanda bila beli. Barang ditanda dipotong garis navy. |
+| `/resepi` | Pilih bahan dari rak, dapat cadangan |
+| `/dapur` | Kod jemputan, ahli, belanja, sejarah |
 
-- Durasi: 150ms (tekan), 200ms (masuk/keluar elemen), 300ms (bottom sheet, peralihan skrin).
-- Easing: `cubic-bezier(.2,.8,.2,1)`.
-- Item baru masuk senarai (realtime dari ahli lain): fade + slide 8px dari atas, latar `--accent-soft` berkelip sekali.
-- Hormat `prefers-reduced-motion: reduce` — matikan slide/scale, kekalkan fade.
+Nav telefon: Rak, Senarai, **Imbas resit** (butang navy), Resepi, Dapur. Dari 1024px, nav pindah ke sisi kiri.
 
----
+## 7. Gerakan
 
-## 10. Aksesibiliti
+150ms untuk tekan, 200ms untuk masuk dan keluar, 300ms untuk sheet. Hormat `prefers-reduced-motion`.
 
-- Kontras teks ≥ 4.5:1. Teks atas pastel guna warna teks kategori (bukan `--ink-3`).
-- Fokus papan kekunci: ring 2px `--accent`, offset 2px.
-- Ikon sahaja → wajib `aria-label` BM ("Tambah ke senarai", "Imbas resit").
-- Warna bukan satu-satunya isyarat: badge sumber ada teks, barang dah beli ada line-through.
-- Saiz teks minimum 13px untuk kandungan; 11px hanya untuk label nav/badge.
+## 8. Jangan
 
----
-
-## 11. Token dalam Tailwind v4
-
-Sumber sebenar: `src/app/globals.css`. Guna `bg-surface`, `text-ink-2`, `rounded-lg`, `shadow-card`, `bg-veg text-veg-ink`; jangan tulis hex terus dalam komponen.
-
----
-
-## 12. Jangan
-
-- ❌ Latar kelabu/krim seluruh halaman — putih sahaja.
-- ❌ Oren sebagai warna utama (warna lama `#f97316` dibuang).
-- ❌ Border gelap atau bayang tebal.
-- ❌ Lebih dari satu butang primary dalam satu skrin.
-- ❌ Emoji sebagai ikon navigasi (guna lucide); emoji/ilustrasi hanya untuk makanan.
-- ❌ Teks HURUF BESAR semua untuk label.
+- Ungu, lavender, gradient, atau kotak pastel ikut kategori.
+- Emoji atau gambar 3D untuk makanan.
+- Pil di merata tempat.
+- Kad dalam kad.
+- Warna sebagai satu-satunya isyarat: "Habis" mesti ditulis juga.

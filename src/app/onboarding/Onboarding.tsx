@@ -26,21 +26,17 @@ const CHOICES = [
     title: "Cipta dapur baru",
     body: "Anda yang pertama. Lepas ini boleh jemput keluarga.",
     art: "/food/house-with-garden.png",
-    tile: "bg-dry",
-    ink: "text-dry-ink",
   },
   {
     mode: "join",
     title: "Sertai dengan kod",
     body: "Ahli keluarga dah ada dapur dan beri anda kod.",
     art: "/food/waving-hand.png",
-    tile: "bg-fish",
-    ink: "text-fish-ink",
   },
 ] as const;
 
 const titleClass =
-  "text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-balance";
+  "text-[31px] leading-[33px] font-extrabold tracking-[-0.01em] text-balance";
 
 export default function Onboarding({ inviteCode }: { inviteCode: string }) {
   const [mode, setMode] = useState<Mode | null>(inviteCode ? "join" : null);
@@ -49,7 +45,7 @@ export default function Onboarding({ inviteCode }: { inviteCode: string }) {
     return (
       <div className="animate-rise">
         <h1 className={titleClass}>Sediakan dapur anda</h1>
-        <p className="mt-1.5 text-[15px] leading-[22px] text-ink-2">
+        <p className="mt-1.5 text-[16px] leading-[23px] text-ink-2">
           Satu dapur dikongsi seisi keluarga: barang, resepi dan senarai belian.
         </p>
         <div className="mt-6 space-y-3">
@@ -58,20 +54,18 @@ export default function Onboarding({ inviteCode }: { inviteCode: string }) {
               key={choice.mode}
               type="button"
               onClick={() => setMode(choice.mode)}
-              className={`btn-press flex w-full items-center gap-3 rounded-xl px-4 py-5 text-left ${choice.tile}`}
+              className="btn-press flex w-full items-center gap-4 rounded-lg border-[3px] border-accent bg-white px-4 py-5 text-left hover:bg-surface"
             >
               <FoodArt src={choice.art} size={80} />
               <span className="min-w-0 flex-1">
-                <span className="block text-[18px] leading-6 font-bold">
+                <span className="block text-[20px] leading-6 font-bold">
                   {choice.title}
                 </span>
-                <span
-                  className={`mt-1 block text-[13px] leading-[18px] font-medium ${choice.ink}`}
-                >
+                <span className="mt-1 block text-[15px] leading-5 text-ink-2">
                   {choice.body}
                 </span>
               </span>
-              <ChevronRight size={20} className={`shrink-0 ${choice.ink}`} aria-hidden />
+              <ChevronRight size={20} className="shrink-0 text-accent" aria-hidden />
             </button>
           ))}
         </div>
@@ -113,7 +107,7 @@ function CreateForm() {
   return (
     <form action={action}>
       <h1 className={titleClass}>Cipta dapur baru</h1>
-      <p className="mt-1.5 text-[15px] leading-[22px] text-ink-2">
+      <p className="mt-1.5 text-[16px] leading-[23px] text-ink-2">
         Beri nama yang seisi keluarga kenal.
       </p>
       <div className="mt-6 space-y-4">
@@ -143,14 +137,14 @@ function JoinForm({ inviteCode }: { inviteCode: string }) {
   return (
     <form action={action}>
       <h1 className={titleClass}>Sertai dapur keluarga</h1>
-      <p className="mt-1.5 text-[15px] leading-[22px] text-ink-2">
+      <p className="mt-1.5 text-[16px] leading-[23px] text-ink-2">
         {inviteCode
           ? "Kod dari pautan jemputan dah siap diisi."
           : "Minta kod 6 aksara daripada ahli keluarga. Kod ada dalam Dapur saya."}
       </p>
       <div className="mt-6 space-y-4">
         <label className="block">
-          <span className="mb-1.5 block text-[13px] font-medium text-ink-2">
+          <span className="mb-1.5 block text-[15px] font-semibold text-ink">
             Kod jemputan
           </span>
           {/* no maxLength: it would cut a pasted link or " A7X 2K9" before cleaning */}

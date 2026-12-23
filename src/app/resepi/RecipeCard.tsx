@@ -1,21 +1,13 @@
 import { Bookmark, Check, Clock3, Users } from "lucide-react";
-import { categoryOf } from "@/lib/categories";
 import { heroIngredients, type IngredientStatus } from "@/lib/recipe-parse";
 import type { RecipeIngredient, RecipeSuggestion } from "@/lib/types";
+import Container from "../components/pantry/Container";
+import Plank from "../components/pantry/Plank";
 import { FoodArt } from "../components/ui/Food";
 
 export type StatusOf = (ingredient: RecipeIngredient) => IngredientStatus;
 
-/** Places on the tile, main ingredient first. */
-const SPOTS = [
-  { size: 116, at: "top-1/2 left-1/2 -translate-1/2 z-10" },
-  { size: 68, at: "bottom-0 left-0" },
-  { size: 68, at: "right-0 bottom-0" },
-  { size: 54, at: "top-0 left-7" },
-  { size: 54, at: "top-0 right-7" },
-];
-
-/** The dish drawn from its own ingredients, on the main one's pastel. */
+/** The dish's main ingredients, standing on a shelf. */
 export function RecipeHero({
   recipe,
   className = "",
@@ -23,32 +15,26 @@ export function RecipeHero({
   recipe: RecipeSuggestion;
   className?: string;
 }) {
-  const foods = heroIngredients(recipe, SPOTS.length);
+  const foods = heroIngredients(recipe, 4);
   return (
-    <div
-      aria-hidden
-      className={`flex items-center justify-center ${
-        foods.length > 0 ? categoryOf(foods[0]).tile : "bg-surface-2"
-      } ${className}`}
-    >
-      {foods.length > 0 ? (
-        <div className="relative h-[152px] w-[264px]">
-          {foods.map((name, i) => (
-            <span key={name} className={`absolute ${SPOTS[i].at}`}>
-              <FoodArt name={name} size={SPOTS[i].size} />
-            </span>
-          ))}
-        </div>
-      ) : (
-        <FoodArt src="/food/pot-of-food.png" size={116} />
-      )}
+    <div aria-hidden className={className}>
+      <div className="flex items-end justify-around gap-1 px-3">
+        {foods.length > 0 ? (
+          foods.map((name) => (
+            <Container key={name} name={name} className="block h-auto w-[23%] max-w-[92px]" />
+          ))
+        ) : (
+          <FoodArt src="/food/pot-of-food.png" size={92} />
+        )}
+      </div>
+      <Plank />
     </div>
   );
 }
 
 export function RecipeMeta({ recipe }: { recipe: RecipeSuggestion }) {
   return (
-    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] leading-[18px] font-medium text-ink-2 tabular-nums">
+    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] leading-5 font-medium text-ink-2 tabular-nums">
       <span className="flex items-center gap-1.5">
         <Clock3 size={16} aria-hidden />
         {recipe.minutes} minit
@@ -65,7 +51,7 @@ export function BookmarkButton({
   title,
   saved,
   onToggle,
-  className = "bg-surface hover:bg-surface-2",
+  className = "border-2 border-line bg-white hover:border-accent",
 }: {
   title: string;
   saved: boolean;
@@ -78,7 +64,7 @@ export function BookmarkButton({
       onClick={onToggle}
       aria-pressed={saved}
       aria-label={`Simpan resepi ${title}`}
-      className={`btn-press flex size-11 shrink-0 items-center justify-center rounded-full text-ink ${className}`}
+      className={`btn-press flex size-11 shrink-0 items-center justify-center rounded-md text-ink ${className}`}
     >
       <Bookmark size={20} className={saved ? "fill-ink" : ""} aria-hidden />
     </button>
@@ -106,15 +92,15 @@ export default function RecipeCard({
 
   return (
     <article className="relative flex h-full flex-col overflow-hidden rounded-lg bg-white shadow-card">
-      <RecipeHero recipe={recipe} className="h-[196px]" />
+      <RecipeHero recipe={recipe} className="pt-6" />
       <BookmarkButton
         title={recipe.title}
         saved={saved}
         onToggle={onToggleSaved}
-        className="absolute top-3 right-3 z-20 bg-white hover:bg-surface"
+        className="absolute right-2 bottom-2 z-20 bg-white hover:bg-surface"
       />
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="text-[18px] leading-6 font-semibold text-balance">
+      <div className="flex flex-1 flex-col p-4 pt-5">
+        <h3 className="text-[21px] leading-[25px] font-bold text-balance">
           {/* stretched over the card, so the whole card opens the recipe */}
           <button
             type="button"
@@ -127,15 +113,15 @@ export default function RecipeCard({
         <div className="mt-1.5">
           <RecipeMeta recipe={recipe} />
         </div>
-        <div className="mt-auto pt-3">
-          <p className="flex items-center gap-1.5 text-[13px] leading-[18px] font-semibold tabular-nums">
+        <div className="mt-auto pt-3 pr-10">
+          <p className="flex items-center gap-1.5 text-[15px] leading-5 font-semibold tabular-nums">
             {missing.length === 0 ? (
               <Check size={16} className="text-success" aria-hidden />
             ) : null}
             {counted.length - missing.length}/{counted.length} bahan ada
           </p>
           {missing.length > 0 ? (
-            <p className="mt-0.5 line-clamp-2 text-[13px] leading-[18px] text-ink-2">
+            <p className="mt-0.5 line-clamp-2 text-[15px] leading-5 text-ink-2">
               Kurang {missing.map(({ name }) => name).join(", ")}
             </p>
           ) : null}

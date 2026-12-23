@@ -36,7 +36,7 @@ export default function LoadingRecipes({
         <p
           key={status}
           role="status"
-          className="min-w-0 flex-1 animate-rise text-[18px] leading-6 font-semibold text-balance"
+          className="min-w-0 flex-1 animate-rise text-[20px] leading-6 font-bold text-balance"
         >
           {status}
         </p>
@@ -47,7 +47,7 @@ export default function LoadingRecipes({
       <div className="mt-6 grid gap-5 lg:grid-cols-3">
         {[0, 1, 2].map((i) => (
           <div key={i} className="overflow-hidden rounded-lg bg-white shadow-card">
-            <Skeleton className="h-[196px] rounded-none" />
+            <Skeleton className="h-[130px] rounded-none" />
             <div className="p-4">
               <Skeleton className="h-6 w-3/4 rounded-sm" />
               <Skeleton className="mt-2.5 h-4 w-1/2 rounded-sm" />

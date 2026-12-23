@@ -3,8 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 import { requireHousehold } from "@/lib/household";
 import { CATEGORIES, categorize } from "@/lib/categories";
 import { canCookWith, normalizeRecipe } from "@/lib/recipe-parse";
-import type { Item, RecipeSuggestion } from "@/lib/types";
+import type { RecipeSuggestion } from "@/lib/types";
 import AppShell from "../components/AppShell";
+import type { PantryItem } from "./PantryPicker";
 import ResepiClient from "./ResepiClient";
 
 // reads the auth session and inventory: dynamic by nature
@@ -21,7 +22,7 @@ export default async function ResepiPage() {
   const [items, saved, listed] = await Promise.all([
     supabase
       .from("items")
-      .select("id, name")
+      .select("id, name, quantity, unit, full_quantity")
       .eq("household_id", household.id)
       .gt("quantity", 0)
       .order("name"),
@@ -42,7 +43,7 @@ export default async function ResepiPage() {
   if (listed.error) throw new Error(`resepi list: ${listed.error.message}`);
 
   const shelf = (name: string) => SHELF_ORDER.indexOf(categorize(name));
-  const pantry = (items.data as Pick<Item, "id" | "name">[])
+  const pantry = (items.data as PantryItem[])
     .filter((item) => canCookWith(item.name))
     .sort((a, b) => shelf(a.name) - shelf(b.name));
 

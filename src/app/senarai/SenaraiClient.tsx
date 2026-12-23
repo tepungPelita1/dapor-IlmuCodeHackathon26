@@ -88,7 +88,7 @@ export default function SenaraiClient({
     <section aria-labelledby="dah-beli" className="lg:sticky lg:top-10">
       {bought.length > 0 ? (
         <>
-          <h2 id="dah-beli" className="text-[18px] leading-6 font-bold">
+          <h2 id="dah-beli" className="text-[20px] leading-6 font-bold">
             Dah beli
           </h2>
           <ul className="mt-3">
@@ -105,19 +105,19 @@ export default function SenaraiClient({
               />
             ))}
           </ul>
-          {/* white down to the nav, clear of the raised scan button */}
-          <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] bg-white pt-2 pb-9 lg:bottom-0 lg:pb-4">
+          {/* docked on top of the bottom nav */}
+          <div className="sticky bottom-[calc(67px+env(safe-area-inset-bottom))] bg-white pt-3 pb-3 lg:bottom-0 lg:pb-4">
             <Button onClick={() => setCheckoutOpen(true)} className="w-full">
               Masuk inventori ({bought.length})
             </Button>
           </div>
         </>
       ) : (
-        <div className="hidden rounded-lg bg-surface p-6 lg:block">
-          <h2 id="dah-beli" className="text-[18px] leading-6 font-bold">
+        <div className="hidden border-t-[3px] border-accent pt-5 lg:block">
+          <h2 id="dah-beli" className="text-[20px] leading-6 font-bold">
             Dah beli
           </h2>
-          <p className="mt-1.5 text-[15px] leading-[22px] text-ink-2">
+          <p className="mt-1.5 text-[16px] leading-[23px] text-ink-2">
             Barang yang ditanda akan berkumpul di sini, sedia untuk masuk
             inventori.
           </p>
@@ -129,7 +129,7 @@ export default function SenaraiClient({
   return (
     <AppShell aside={boughtPanel}>
       <PageHeader
-        title="Senarai belian"
+        title="Nak beli"
         subtitle={
           isEmpty
             ? "Dikongsi seisi dapur"
@@ -140,7 +140,7 @@ export default function SenaraiClient({
       >
         <p
           role="status"
-          className="flex items-center gap-1.5 text-[13px] font-medium text-ink-2"
+          className="flex items-center gap-1.5 text-[14px] font-medium text-ink-2"
         >
           <span aria-hidden className={`size-2 rounded-full ${status.dot}`} />
           {status.label}
@@ -166,38 +166,45 @@ export default function SenaraiClient({
           body="Tinggal masukkan barang ke inventori."
         />
       ) : (
-        <div className="mt-6 space-y-5">
-          {groups.map(({ category, items, drafts: adding }) => (
-            <section key={category.slug} aria-labelledby={`k-${category.slug}`}>
-              <h2
-                id={`k-${category.slug}`}
-                className={`mb-2 text-[13px] leading-[18px] font-semibold ${category.ink}`}
-              >
-                {category.label}
-              </h2>
-              <ul>
-                {items.map((item) => (
-                  <ItemRow
-                    key={item.id}
-                    id={`barang-${item.id}`}
-                    name={item.name}
-                    quantity={item.quantity}
-                    unit={item.unit}
-                    bought={item.is_completed}
-                    by={item.added_by === viewerId ? undefined : by(item.added_by)}
-                    fromRecipe={item.source === "recipe"}
-                    fresh={list.fresh.has(item.id)}
-                    leaving={item.is_completed}
-                    onToggle={() => list.toggle(item.id, !item.is_completed)}
-                    onMore={() => setEditId(item.id)}
-                  />
-                ))}
-                {adding.map((draft) => (
-                  <ItemRow key={draft.id} {...draft} saving />
-                ))}
-              </ul>
-            </section>
-          ))}
+        // a paper held to the fridge door by a magnet
+        <div className="relative -mx-5 mt-6 bg-accent px-3 pt-9 pb-7 lg:mx-0 lg:rounded-lg lg:px-10 lg:pt-12 lg:pb-10">
+          <span
+            aria-hidden
+            className="absolute top-5 left-1/2 z-[1] size-8 -translate-x-1/2 rounded-full bg-danger shadow-float lg:top-8"
+          />
+          <div className="rounded-[3px] bg-white px-3 pt-5 pb-6 lg:px-7">
+            {groups.map(({ category, items, drafts: adding }) => (
+              <section key={category.slug} aria-labelledby={`k-${category.slug}`}>
+                <h2
+                  id={`k-${category.slug}`}
+                  className="pt-4 text-[15px] leading-5 font-bold text-ink-2"
+                >
+                  {category.label}
+                </h2>
+                <ul>
+                  {items.map((item) => (
+                    <ItemRow
+                      key={item.id}
+                      id={`barang-${item.id}`}
+                      name={item.name}
+                      quantity={item.quantity}
+                      unit={item.unit}
+                      bought={item.is_completed}
+                      by={item.added_by === viewerId ? undefined : by(item.added_by)}
+                      fromRecipe={item.source === "recipe"}
+                      fresh={list.fresh.has(item.id)}
+                      leaving={item.is_completed}
+                      onToggle={() => list.toggle(item.id, !item.is_completed)}
+                      onMore={() => setEditId(item.id)}
+                    />
+                  ))}
+                  {adding.map((draft) => (
+                    <ItemRow key={draft.id} {...draft} saving />
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
         </div>
       )}
 

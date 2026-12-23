@@ -5,10 +5,10 @@ import Skeleton from "../components/ui/Skeleton";
 export default function Loading() {
   return (
     <AppShell>
-      <PageHeader title="Resepi" subtitle="Masak apa hari ini?" />
+      <PageHeader title="Masak apa hari ini?" />
       <div className="mt-5 flex gap-2">
-        <Skeleton className="h-11 w-28 rounded-full" />
-        <Skeleton className="h-11 w-28 rounded-full" />
+        <Skeleton className="h-11 w-28" />
+        <Skeleton className="h-11 w-28" />
       </div>
       <div className="mt-7 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
         <div>
@@ -22,7 +22,7 @@ export default function Loading() {
             ))}
           </div>
         </div>
-        <Skeleton className="mt-7 h-13 rounded-full lg:mt-0 lg:h-56 lg:rounded-xl" />
+        <Skeleton className="mt-7 h-13 lg:mt-0 lg:h-56" />
       </div>
     </AppShell>
   );

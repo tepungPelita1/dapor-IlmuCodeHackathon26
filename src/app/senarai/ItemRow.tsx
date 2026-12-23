@@ -50,8 +50,8 @@ export default function ItemRow({
     >
       <div className="min-h-0 overflow-hidden">
         <div
-          className={`mb-2 flex items-center rounded-md transition-colors duration-700 ${
-            fresh ? "bg-accent-soft" : "bg-surface"
+          className={`flex items-center border-b-2 border-line transition-colors duration-700 ${
+            fresh ? "bg-accent-soft" : "bg-white"
           }`}
         >
           <button
@@ -61,34 +61,34 @@ export default function ItemRow({
             aria-busy={saving || undefined}
             disabled={saving}
             onClick={onToggle}
-            className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-md py-2 pl-1.5 text-left focus-visible:-outline-offset-2"
+            className="flex min-h-16 min-w-0 flex-1 items-center gap-2.5 py-2 text-left focus-visible:-outline-offset-2"
           >
-            <span className="flex size-11 shrink-0 items-center justify-center">
+            <span className="-ml-2 flex size-11 shrink-0 items-center justify-center">
               <span
-                className={`flex size-7 items-center justify-center rounded-full border-2 transition-colors duration-150 ${
+                className={`flex size-7 items-center justify-center rounded-full border-[3px] transition-colors duration-150 ${
                   bought
-                    ? "border-success bg-success text-white"
-                    : "border-ink-3 bg-white text-transparent"
+                    ? "border-accent bg-accent text-white"
+                    : "border-accent bg-white text-transparent"
                 }`}
               >
                 <Check size={16} strokeWidth={3} aria-hidden />
               </span>
             </span>
-            <FoodTile name={name} />
+            <FoodTile name={name} size={42} />
             <span className={`min-w-0 flex-1 ${saving ? "opacity-60" : ""}`}>
               <span
-                className={`line-clamp-2 text-[15px] leading-5 font-semibold break-words ${
-                  bought ? "text-ink-2 line-through" : "text-ink"
+                className={`line-clamp-2 text-[17px] leading-[21px] font-semibold break-words ${
+                  bought ? "text-ink-2 line-through decoration-accent decoration-2" : "text-ink"
                 }`}
               >
                 {label}
               </span>
-              <span className="block text-[13px] break-words leading-[18px] text-ink-2 tabular-nums">
+              <span className="block text-[14px] break-words leading-[18px] text-ink-2 tabular-nums">
                 {meta}
               </span>
             </span>
             {fromRecipe ? (
-              <span className="shrink-0 rounded-full bg-accent-soft px-2 py-1 text-[11px] leading-[14px] font-semibold text-accent-ink">
+              <span className="shrink-0 text-[14px] leading-[18px] font-semibold text-ink-2">
                 {SOURCE_LABEL.recipe}
               </span>
             ) : null}
@@ -98,7 +98,7 @@ export default function ItemRow({
             onClick={onMore}
             disabled={saving}
             aria-label={`Ubah atau padam ${label}`}
-            className="btn-press mr-1 flex size-11 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-surface-2 disabled:opacity-0"
+            className="btn-press flex size-11 shrink-0 items-center justify-center rounded-md text-ink-2 hover:bg-surface-2 disabled:opacity-0"
           >
             <Ellipsis size={20} aria-hidden />
           </button>

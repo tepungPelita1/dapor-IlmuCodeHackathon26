@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { requireHousehold } from "@/lib/household";
 import { CATEGORIES, categorize } from "@/lib/categories";
@@ -8,6 +9,8 @@ import ResepiClient from "./ResepiClient";
 
 // reads the auth session and inventory: dynamic by nature
 export const instant = false;
+
+export const metadata: Metadata = { title: "Resepi" };
 
 const SHELF_ORDER = CATEGORIES.map((category) => category.slug);
 

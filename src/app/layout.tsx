@@ -12,12 +12,19 @@ export const metadata: Metadata = {
   description:
     "Inventori auto dari resit, cadangan resepi ikut barang yang ada, senarai belian disinkronkan dalam masa nyata.",
   applicationName: "Dapor",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Dapor",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFFFFF",
+  themeColor: "#F3F6F4",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

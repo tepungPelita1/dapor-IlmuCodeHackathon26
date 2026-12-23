@@ -53,6 +53,7 @@ export async function addItem(formData: FormData) {
   }
 
   revalidatePath("/");
+  revalidatePath("/inventori");
 }
 
 export async function updateItemQuantity(formData: FormData) {
@@ -70,6 +71,7 @@ export async function updateItemQuantity(formData: FormData) {
   }
 
   revalidatePath("/");
+  revalidatePath("/inventori");
 }
 
 export async function deleteItem(formData: FormData) {
@@ -82,4 +84,5 @@ export async function deleteItem(formData: FormData) {
   await supabase.from("items").delete().eq("id", id);
 
   revalidatePath("/");
+  revalidatePath("/inventori");
 }

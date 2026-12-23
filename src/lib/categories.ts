@@ -41,7 +41,7 @@ export const CATEGORIES: Category[] = [
     emoji: "🍚",
     tile: "bg-dry",
     ink: "text-dry-ink",
-    keywords: ["beras", "gula", "tepung", "mi", "bihun", "minyak", "oat", "rice"],
+    keywords: ["beras", "gula", "tepung", "garam", "mi", "bihun", "minyak", "oat", "rice"],
   },
   {
     slug: "tenusu",

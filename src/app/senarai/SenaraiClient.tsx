@@ -423,6 +423,7 @@ export default function SenaraiClient({ listId, initialItems, userId }: Props) {
 
     const result = await checkoutShoppingList(payload);
     if (!result.ok) {
+      setCheckoutOpen(false); // the error banner sits behind the sheet
       setError(result.error);
       return;
     }

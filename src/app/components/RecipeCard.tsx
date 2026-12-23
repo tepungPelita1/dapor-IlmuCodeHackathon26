@@ -28,6 +28,7 @@ export default function RecipeCard({ recipe, haveSet }: Props) {
   const [failed, setFailed] = useState(false);
 
   const addMissing = () => {
+    setFailed(false);
     startTransition(async () => {
       const ok = await addMissingToShoppingList(
         missing.map((m) => ({ name: m.name, quantity: m.quantity }))

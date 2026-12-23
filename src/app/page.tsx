@@ -34,8 +34,20 @@ const MONTHS = [
   "Dis",
 ];
 
+// Servers run in UTC; Malaysia is UTC+8 with no DST. Shift, then read
+// the getUTC* fields to get Malaysian wall-clock values.
+function toMalaysia(date: Date) {
+  return new Date(date.getTime() + 8 * 60 * 60 * 1000);
+}
+
+/** Months since year 0 in Malaysian time — comparable across years. */
+function monthIndex(date: Date) {
+  const d = toMalaysia(date);
+  return d.getUTCFullYear() * 12 + d.getUTCMonth();
+}
+
 function greeting() {
-  const hour = new Date().getHours();
+  const hour = toMalaysia(new Date()).getUTCHours();
   if (hour < 12) return "Selamat pagi";
   if (hour < 17) return "Selamat tengah hari";
   if (hour < 21) return "Selamat petang";
@@ -44,35 +56,22 @@ function greeting() {
 
 /** RM spent per month (last 6 months) from purchase records. */
 function monthlySpend(items: Item[]) {
-  const now = new Date();
-  const months: { label: string; total: number; current: boolean }[] = [];
-  for (let i = 5; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    months.push({
-      label: MONTHS[d.getMonth()],
+  const thisMonth = monthIndex(new Date());
+  const months = Array.from({ length: 6 }, (_, i) => {
+    const index = thisMonth - 5 + i;
+    return {
+      index,
+      label: MONTHS[index % 12],
       total: 0,
-      current: i === 0,
-    });
-  }
-  const first = months[0];
-  const last = months[months.length - 1];
+      current: index === thisMonth,
+    };
+  });
   items.forEach((item) => {
     if (!item.last_purchased_at || item.price == null) return;
-    const d = new Date(item.last_purchased_at);
-    months.forEach((m, idx) => {
-      const start = new Date(now.getFullYear(), now.getMonth() - (5 - idx), 1);
-      const end = new Date(
-        now.getFullYear(),
-        now.getMonth() - (5 - idx) + 1,
-        1,
-      );
-      if (d >= start && d < end) {
-        m.total += item.price! * item.quantity;
-      }
-    });
+    const index = monthIndex(new Date(item.last_purchased_at));
+    const month = months.find((m) => m.index === index);
+    if (month) month.total += item.price * item.quantity;
   });
-  void first;
-  void last;
   return months;
 }
 
@@ -112,16 +111,6 @@ export default async function DashboardPage() {
     pendingNames = rows.slice(0, 3).map((row) => row.name);
   }
 
-  // belanja bulan ini
-  const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const spendThisMonth = list.reduce((sum, item) => {
-    if (!item.last_purchased_at || item.price == null) return sum;
-    return new Date(item.last_purchased_at) >= monthStart
-      ? sum + item.price * item.quantity
-      : sum;
-  }, 0);
-
   // barang kuantiti rendah → alert + ramalan habis
   const lowStock = list
     .filter((item) => item.quantity <= 2)
@@ -129,6 +118,7 @@ export default async function DashboardPage() {
     .slice(0, 4);
 
   const months = monthlySpend(list);
+  const spendThisMonth = months[months.length - 1].total;
   const hasSpend = months.some((m) => m.total > 0);
   const maxSpend = Math.max(...months.map((m) => m.total), 1);
   const prev = months[months.length - 2]?.total ?? 0;

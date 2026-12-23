@@ -30,7 +30,8 @@ export async function commitReceiptItems(formData: FormData) {
     const quantity = Number(row.quantity) > 0 ? Number(row.quantity) : 1;
     const unit =
       typeof row.unit === "string" && row.unit.trim() ? row.unit.trim() : null;
-    const price = Number(row.price) > 0 ? Number(row.price) : null;
+    // receipts print the line total; items.price is per unit
+    const price = Number(row.price) > 0 ? Number(row.price) / quantity : null;
 
     // merge into an existing item with the same name instead of duplicating
     const { data: existing } = await supabase
@@ -67,4 +68,5 @@ export async function commitReceiptItems(formData: FormData) {
   }
 
   revalidatePath("/");
+  revalidatePath("/inventori");
 }

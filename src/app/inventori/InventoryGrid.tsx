@@ -24,6 +24,8 @@ const CHIPS: Chip[] = [
 function ItemCard({ item }: { item: Item }) {
   // draft = kuantiti yang sedang diedit; null bila tiada suntingan
   const [draft, setDraft] = useState<number | null>(null);
+  // teks mentah semasa menaip ("", "1.") — hanya disimpan bila sah
+  const [text, setText] = useState<string | null>(null);
   const qty = draft ?? item.quantity;
 
   // clear the draft once the server value catches up with it
@@ -39,7 +41,10 @@ function ItemCard({ item }: { item: Item }) {
   };
 
   const commit = () => {
-    if (draft !== null && draft !== item.quantity) void apply(draft);
+    const next = Number(text);
+    // empty or zero restores the old value; removing goes through ✕ or −
+    if (text !== null && next > 0 && next !== item.quantity) void apply(next);
+    setText(null);
   };
 
   return (
@@ -89,11 +94,11 @@ function ItemCard({ item }: { item: Item }) {
           </button>
           <input
             type="text"
-            inputMode="numeric"
-            value={qty}
+            inputMode="decimal"
+            value={text ?? qty}
             onChange={(event) => {
-              const digits = event.target.value.replace(/\D/g, "");
-              setDraft(digits === "" ? 0 : parseInt(digits, 10));
+              const raw = event.target.value.replace(",", ".");
+              if (/^\d*\.?\d*$/.test(raw)) setText(raw);
             }}
             onBlur={commit}
             onKeyDown={(event) => {

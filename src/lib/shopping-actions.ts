@@ -82,6 +82,7 @@ export type CheckoutItemInput = {
   id: string;
   quantity: number;
   unit: string | null;
+  /** Total paid for the line, not per unit. */
   price: number | null;
 };
 
@@ -103,6 +104,8 @@ export async function checkoutShoppingList(
     return { ok: false, error: "Tiada barang untuk masuk inventori." };
   }
 
+  const failed: string[] = [];
+
   for (const entry of entries) {
     if (!entry?.id) continue;
 
@@ -121,21 +124,30 @@ export async function checkoutShoppingList(
     };
 
     const name = normalizeItemName(listItem.name);
+    // items.price is per unit; the checkout sheet collects the line total
     const price =
-      typeof entry.price === "number" && Number.isFinite(entry.price)
-        ? entry.price
+      typeof entry.price === "number" &&
+      Number.isFinite(entry.price) &&
+      entry.price >= 0
+        ? entry.price / (listItem.quantity || 1)
         : null;
 
-    const { data: existing } = await supabase
+    const { data: existing, error: lookupError } = await supabase
       .from("items")
-      .select("id, quantity, price")
+      .select("id, quantity, unit, price")
       .eq("household_id", household.id)
       .ilike("name", name)
       .maybeSingle();
 
+    if (lookupError) {
+      failed.push(name);
+      continue;
+    }
+
     const existingRow = existing as {
       id: string;
       quantity: number;
+      unit: string | null;
       price: number | null;
     } | null;
 
@@ -143,23 +155,29 @@ export async function checkoutShoppingList(
       quantity: existingRow
         ? existingRow.quantity + listItem.quantity
         : listItem.quantity,
-      unit: listItem.unit,
+      // recipe items have no unit — don't wipe the one already in inventory
+      unit: listItem.unit ?? existingRow?.unit ?? null,
       price: price ?? existingRow?.price ?? null,
       last_purchased_at: new Date().toISOString(),
     };
 
-    if (existingRow) {
-      await supabase
-        .from("items")
-        .update(inventoryRow)
-        .eq("id", existingRow.id);
-    } else {
-      await supabase.from("items").insert({
-        household_id: household.id,
-        name,
-        created_by: user.id,
-        ...inventoryRow,
-      });
+    const { error: saveError } = existingRow
+      ? await supabase
+          .from("items")
+          .update(inventoryRow)
+          .eq("id", existingRow.id)
+      : await supabase.from("items").insert({
+          household_id: household.id,
+          name,
+          created_by: user.id,
+          ...inventoryRow,
+        });
+
+    // keep the item on the list when it never reached the inventory
+    if (saveError) {
+      console.error("checkoutShoppingList: save", saveError);
+      failed.push(name);
+      continue;
     }
 
     await supabase.from("shopping_list_items").delete().eq("id", entry.id);
@@ -168,6 +186,12 @@ export async function checkoutShoppingList(
   revalidatePath("/senarai");
   revalidatePath("/inventori");
   revalidatePath("/");
+  if (failed.length > 0) {
+    return {
+      ok: false,
+      error: `Gagal masuk inventori: ${failed.join(", ")}. Cuba lagi.`,
+    };
+  }
   return { ok: true };
 }
 

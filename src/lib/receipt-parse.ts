@@ -47,6 +47,8 @@ const UNITS: Record<string, string | null> = {
 };
 const SIZE =
   /(?:\b(\d{1,2})\s?x\s?)?\b(\d+(?:\.\d+)?)\s?(kgs?|gms?|gram|gr|g|ltr|lt|litre|liter|l|ml)\b(?:\s?x\s?(\d{1,2})\b)?/i;
+/** A price that lost its point: "KAYA 1675 S". */
+const MISREAD_PRICE = /\s\d{4,}\s?[a-z]?$/i;
 const EGG_COUNT = /\b(\d{1,3})\s?(?:biji|pcs|['’]?s)\b/i;
 
 type Draft = {
@@ -74,13 +76,18 @@ export function parseReceipt(text: string): ParsedReceipt {
   const drafts: Draft[] = [];
   let total: number | null = null;
   // a name waiting for its price, or a "2 x 3.50" waiting for its name
-  let pending: Line | null = null;
+  let pending: (Line & { misread: boolean }) | null = null;
   let held: Line | null = null;
 
-  // a product whose price was unreadable is kept without one, never dropped
+  // A product whose price was unreadable is kept without one, never dropped.
+  // Above the first row it could be the shop's address, unless it has a size.
   const flush = () => {
-    if (pending?.listed && drafts.length > 0) {
-      const { name, quantity, unit } = pending;
+    const isProduct =
+      pending &&
+      (SIZE.test(pending.name) || (drafts.length > 0 && (pending.listed || pending.misread)));
+    if (pending && isProduct) {
+      const { quantity, unit } = pending;
+      const name = pending.name.replace(MISREAD_PRICE, "");
       drafts.push({ name, quantity: quantity ?? 1, unit, price: null, open: false });
     }
     pending = null;
@@ -117,7 +124,7 @@ export function parseReceipt(text: string): ParsedReceipt {
     if (line.name) {
       flush();
       if (line.price === null) {
-        pending = line;
+        pending = { ...line, misread: MISREAD_PRICE.test(raw) };
         continue;
       }
       const useHeld = held !== null && line.quantity === null && same(held.price, line.price);

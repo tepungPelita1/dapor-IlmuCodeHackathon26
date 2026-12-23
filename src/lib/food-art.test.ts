@@ -46,6 +46,11 @@ test("parseQuantity splits LLM quantities", () => {
   assert.deepEqual(parseQuantity("1,5kg"), { quantity: 1.5, unit: "kg" });
   assert.deepEqual(parseQuantity("2-3 ulas"), { quantity: 3, unit: "ulas" });
   assert.deepEqual(parseQuantity("secukupnya"), { quantity: 1, unit: null });
+  assert.deepEqual(parseQuantity("1 1/2 kg"), { quantity: 1.5, unit: "kg" });
+  assert.deepEqual(parseQuantity("1½ sudu"), { quantity: 1.5, unit: "sudu" });
+  assert.deepEqual(parseQuantity("¼ cawan"), { quantity: 0.25, unit: "cawan" });
+  assert.deepEqual(parseQuantity("1,000 ml"), { quantity: 1000, unit: "ml" });
+  assert.deepEqual(parseQuantity("0,125 kg"), { quantity: 0.125, unit: "kg" });
 });
 
 test("formatting and stock levels", () => {

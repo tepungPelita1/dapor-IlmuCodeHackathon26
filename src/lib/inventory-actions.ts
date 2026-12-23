@@ -3,36 +3,46 @@
 import { actionContext, fail, NO_SESSION, refresh } from "@/lib/action-context";
 import { normalizeItemName, type ActionResult, type Item } from "@/lib/types";
 
-/** Add to the inventory (merging same name + unit). `price` = total paid. */
-export async function addItem(input: {
-  name: string;
-  quantity: number;
-  unit: string | null;
-  price: number | null;
-}): Promise<ActionResult> {
+/**
+ * Add to the inventory (merging same name + unit). `price` = total paid.
+ * Safe to retry with the same purchaseId; resolves to false when an earlier
+ * try had already been saved and nothing was added.
+ */
+export async function addItem(
+  input: {
+    name: string;
+    quantity: number;
+    unit: string | null;
+    price: number | null;
+  },
+  purchaseId: string
+): Promise<ActionResult<boolean>> {
   const ctx = await actionContext();
   if (!ctx) return NO_SESSION;
   if (!normalizeItemName(input.name)) {
     return { ok: false, error: "Nama barang diperlukan." };
   }
 
-  const { error } = await ctx.supabase.rpc("add_to_inventory", {
+  const { data: added, error } = await ctx.supabase.rpc("add_to_inventory", {
     p_household_id: ctx.household.id,
     p_rows: [input],
     p_source: "manual",
+    p_purchase_id: purchaseId,
   });
   if (error) return fail("addItem", error, "Gagal menambah barang. Cuba lagi.");
 
   refresh();
-  return { ok: true, data: undefined };
+  return { ok: true, data: added > 0 };
 }
 
-/** Edit an item. `price` here is per unit. Quantity 0 means "habis". */
+/**
+ * Edit an item's details. `price` here is per unit. The quantity is left alone
+ * (see setItemQuantity): the one on screen may be older than the stored one.
+ */
 export async function updateItem(
   id: string,
   input: {
     name: string;
-    quantity: number;
     unit: string | null;
     price: number | null;
   }
@@ -41,15 +51,11 @@ export async function updateItem(
   if (!ctx) return NO_SESSION;
   const name = normalizeItemName(input.name);
   if (!name) return { ok: false, error: "Nama barang diperlukan." };
-  if (!Number.isFinite(input.quantity) || input.quantity < 0) {
-    return { ok: false, error: "Kuantiti tidak sah." };
-  }
 
   const { data, error } = await ctx.supabase
     .from("items")
     .update({
       name,
-      quantity: input.quantity,
       unit: input.unit?.trim() || null,
       price: input.price !== null && input.price >= 0 ? input.price : null,
     })

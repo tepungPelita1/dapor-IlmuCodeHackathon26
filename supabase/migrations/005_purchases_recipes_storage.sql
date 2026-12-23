@@ -14,6 +14,8 @@ alter table public.shopping_list_items
 -- The UI draws quantity / full_quantity as the level in the container.
 alter table public.items
   add column if not exists full_quantity numeric;
+alter table public.items
+  add column if not exists full_set_at timestamptz;
 update public.items set full_quantity = quantity where full_quantity is null;
 
 create or replace function public.set_full_quantity()
@@ -23,6 +25,20 @@ as $$
 begin
   if new.full_quantity is null or new.quantity > new.full_quantity then
     new.full_quantity = new.quantity;
+  elsif tg_op = 'UPDATE'
+    and new.full_quantity = old.full_quantity
+    and new.quantity < old.quantity and new.quantity > 0
+    and old.quantity = old.full_quantity
+    and old.full_set_at > now() - interval '10 minutes'
+  then
+    -- lowered moments after it was filled: a typo being fixed ("50" eggs back
+    -- to 5), not food being used up
+    new.full_quantity = new.quantity;
+  end if;
+  if tg_op = 'INSERT' then
+    new.full_set_at = coalesce(new.full_set_at, now());
+  elsif new.full_quantity > old.full_quantity then
+    new.full_set_at = now();
   end if;
   return new;
 end;
@@ -31,6 +47,24 @@ drop trigger if exists items_set_full_quantity on public.items;
 create trigger items_set_full_quantity
   before insert or update on public.items
   for each row execute function public.set_full_quantity();
+
+-- Codes were 6 hex characters. Same length, but 64 times as many, without
+-- look-alikes (0/O, 1/I). Existing codes keep working.
+create or replace function public.new_invite_code()
+returns text
+language sql
+volatile
+set search_path = ''
+as $$
+  select string_agg(
+    substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', get_byte(r.bytes, i) % 32 + 1, 1), ''
+  )
+  from (select uuid_send(gen_random_uuid()) as bytes) r, generate_series(0, 5) i;
+$$;
+alter table public.households
+  alter column invite_code set default public.new_invite_code();
+-- unused, and it let anyone test codes without signing in
+drop function if exists public.get_household_id_by_invite_code(text);
 
 -- One row per shopping trip / receipt / manual add. Spending is read from
 -- here, never from items: items.quantity shrinks as food is used up.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { attempt } from "@/lib/offline-action";
 import { createClient } from "@/lib/supabase/client";
 import {
   addToShoppingList,
@@ -23,17 +24,6 @@ const ECHO_MS = 2_000;
 let draftCount = 0;
 
 export type SyncStatus = "live" | "syncing" | "offline";
-
-/** Server actions reject when the network is down; turn that into a message. */
-async function attempt<T>(
-  run: () => Promise<ActionResult<T>>
-): Promise<ActionResult<T>> {
-  try {
-    return await run();
-  } catch {
-    return { ok: false, error: "Tiada sambungan. Cuba lagi sekejap." };
-  }
-}
 
 export function useShoppingList(
   listId: string,
@@ -238,9 +228,13 @@ export function useShoppingList(
     entries: { id: string; price: number | null }[]
   ): Promise<ActionResult<number>> => {
     const result = await attempt(() => checkoutShoppingList(entries));
-    // moved by us or by someone else, either way they left the list
-    if (result.ok) store.remove(...entries.map((e) => e.id));
-    else void refetch();
+    // Fewer moved than sent: someone else moved the rest, or unticked them and
+    // they are still to be bought. Only the server knows which.
+    if (result.ok && result.data === entries.length) {
+      store.remove(...entries.map((e) => e.id));
+    } else {
+      await refetch();
+    }
     return result;
   };
 

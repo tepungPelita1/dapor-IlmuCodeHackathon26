@@ -32,6 +32,16 @@ test("reads plain JSON, code fences, prose and bare arrays", () => {
   assert.deepEqual(titles(JSON.stringify([recipe("Sup ayam")])), ["Sup ayam"]);
 });
 
+test("cooking time in hours becomes minutes", () => {
+  const minutes = (value: unknown) => normalizeRecipe(recipe("Rendang", { minutes: value }))?.minutes;
+  for (const [value, expected] of [
+    [40, 40], ["30-40 minit", 40], ["1 jam 30 minit", 90], ["2 jam", 120],
+    ["1.5 jam", 90], ["1 1/2 jam", 90], ["1-2 jam", 120], ["setengah jam", 30], ["1 jam setengah", 90],
+  ]) {
+    assert.equal(minutes(value), expected, String(value));
+  }
+});
+
 test("ignores drafts inside think blocks", () => {
   const draft = reply(recipe("Draf"));
   const final = reply(recipe("Muktamad"));

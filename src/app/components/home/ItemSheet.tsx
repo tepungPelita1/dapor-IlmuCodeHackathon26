@@ -17,16 +17,18 @@ export default function ItemSheet({
   item,
   inList,
   onQuantity,
+  onDeleted,
   onClose,
 }: {
   /** With the quantity on screen, saved or not. */
   item: Item;
   inList: boolean;
   onQuantity: (quantity: number) => void;
+  onDeleted: () => void;
   onClose: () => void;
 }) {
   const toast = useToast();
-  const { remove, pending: deleting } = useDeleteItem(item, onClose);
+  const { remove, pending: deleting } = useDeleteItem(item, onDeleted);
   const left = item.quantity <= 0 ? "Habis" : `Tinggal ${formatQty(item.quantity, item.unit)}`;
 
   return (

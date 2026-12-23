@@ -1,5 +1,5 @@
 // Relative .ts imports so `node --test` can load this file without a bundler.
-import { parseQuantity } from "../../lib/format.ts";
+import { parseQuantity, plainNumbers } from "../../lib/format.ts";
 import { normalizeItemName } from "../../lib/types.ts";
 
 export type NewItem = { name: string; quantity: number; unit: string | null };
@@ -37,7 +37,7 @@ const ONLY_QUANTITY = new RegExp(String.raw`^${NUM}\s*${UNIT}?$`);
  * part of a name ("100plus") stays in the name. Null when no name is left.
  */
 export function parseItem(text: string): NewItem | null {
-  const input = normalizeItemName(text).replace(/\s+/g, " ");
+  const input = plainNumbers(normalizeItemName(text).replace(/\s+/g, " "));
   if (!input || ONLY_QUANTITY.test(input)) return null;
 
   let m = input.match(LEADING);

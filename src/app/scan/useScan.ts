@@ -2,21 +2,26 @@
 
 import { useEffect, useRef, useState } from "react";
 import { commitReviewedItems } from "@/lib/receipt-actions";
-import { saveDraft, useDraft } from "./draft";
+import { hasContent, saveDraft, useDraft } from "./draft";
 import { photoLink, preparePhoto, readPhoto, ScanError, uploadPhoto } from "./photo";
 import { emptyRow, rowProblem, toItem, toRow, type Row, type RowProblem } from "./rows";
 
 export type Phase = "idle" | "preparing" | "uploading" | "reading" | "review" | "done";
 
-export type Saved = { names: string[]; total: number };
+export type Saved = {
+  names: string[];
+  total: number;
+  /** An earlier try had got through, so this one added nothing. */
+  earlier: boolean;
+};
 
-const NOTHING_SAVED: Saved = { names: [], total: 0 };
+const NOTHING_SAVED: Saved = { names: [], total: 0, earlier: false };
 
 /** The whole scan flow; components only render it. */
 export function useScan(householdId: string) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState<ScanError | null>(null);
-  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [photoUrl, setPhotoState] = useState<string | null>(null);
 
   const [receiptId, setReceiptId] = useState<string | null>(null);
   const [path, setPath] = useState<string | null>(null);
@@ -31,15 +36,27 @@ export function useScan(householdId: string) {
   const file = useRef<File | null>(null);
   const draft = useDraft(householdId);
 
-  useEffect(() => () => run.current?.abort(), []);
+  // No cleanup on unmount: Next only hides the page when the user goes
+  // elsewhere. The read carries on and the photo is still there on return.
+  const blobUrl = useRef<string | null>(null);
+  function setPhotoUrl(url: string | null) {
+    if (blobUrl.current) URL.revokeObjectURL(blobUrl.current);
+    blobUrl.current = url?.startsWith("blob:") ? url : null;
+    setPhotoState(url);
+  }
 
+  // a blank review must not wipe the draft of an earlier one
+  const drafted = useRef(false);
   useEffect(() => {
-    if (!photoUrl?.startsWith("blob:")) return;
-    return () => URL.revokeObjectURL(photoUrl);
-  }, [photoUrl]);
-
-  useEffect(() => {
-    if (phase === "review") saveDraft(householdId, { receiptId, path, printedTotal, rows });
+    if (phase !== "review") {
+      drafted.current = false;
+      return;
+    }
+    const filled = hasContent(rows);
+    if (filled || drafted.current) {
+      saveDraft(householdId, { receiptId, path, printedTotal, rows });
+    }
+    drafted.current = filled;
   }, [phase, householdId, receiptId, path, printedTotal, rows]);
 
   function review(next: {
@@ -154,9 +171,11 @@ export function useScan(householdId: string) {
     const purchaseId = receiptId ?? rows[0].id;
 
     let failure: string | null = null;
+    let earlier = false;
     try {
       const res = await commitReviewedItems(purchaseId, receiptId, items);
       if (!res.ok) failure = res.error;
+      else earlier = !res.data;
     } catch {
       failure = "Talian terputus. Cuba lagi, barang takkan masuk dua kali.";
     }
@@ -169,6 +188,7 @@ export function useScan(householdId: string) {
     setSaved({
       names: items.map((item) => item.name),
       total: items.reduce((sum, item) => sum + (item.price ?? 0), 0),
+      earlier,
     });
     saveDraft(householdId, null);
     setPhotoUrl(null);

@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useOptimistic } from "react";
+import { attempt } from "@/lib/offline-action";
 import { saveRecipe, unsaveRecipe } from "@/lib/recipe-actions";
 import type { RecipeSuggestion } from "@/lib/types";
 import { useToast } from "../components/ui/Toast";
@@ -22,7 +23,9 @@ export function useSavedRecipes(fromServer: RecipeSuggestion[]) {
   const setSaved = (recipe: RecipeSuggestion, keep: boolean) =>
     startTransition(async () => {
       change({ recipe, keep });
-      const result = keep ? await saveRecipe(recipe) : await unsaveRecipe(recipe.title);
+      const result = await attempt(() =>
+        keep ? saveRecipe(recipe) : unsaveRecipe(recipe.title)
+      );
       if (!result.ok) toast(result.error, { tone: "error" });
       else if (keep) toast("Resepi disimpan");
       else {

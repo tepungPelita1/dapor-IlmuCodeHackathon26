@@ -34,7 +34,7 @@ Skema dah `alter publication supabase_realtime add table items, shopping_list_it
 2. Pastikan **Email provider** enabled (default: on).
 3. Pergi **Authentication → URL Configuration**:
    - **Site URL**: `https://dapor.ajamlab.my`
-   - **Redirect URLs**: tambah `http://localhost:3000` (untuk dev team) dan `https://dapor.ajamlab.my`.
+   - **Redirect URLs**: tambah `http://localhost:3000/**` (untuk dev team) dan `https://dapor.ajamlab.my/**`. Tanda `/**` itu perlu: link pengesahan email membawa pengguna ke `/login?next=...`, dan tanpanya orang yang dijemput hilang jemputannya.
 4. (Pilihan) Untuk dev pantas: **Authentication → Policies** boleh matikan "Confirm email" supaya signup terus jadi tanpa klik link email. **Ingat untuk tukar balik kalau organizer perlukan akaun sebenar.**
 
 ## 5. Storage bucket untuk gambar resit

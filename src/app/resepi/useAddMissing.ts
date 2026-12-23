@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { attempt } from "@/lib/offline-action";
 import { toShoppingItem } from "@/lib/recipe-parse";
 import { addToShoppingList } from "@/lib/shopping-actions";
 import type { RecipeIngredient } from "@/lib/types";
@@ -15,7 +16,9 @@ export function useAddMissing(missing: RecipeIngredient[], onLeave: () => void) 
 
   const addMissing = () =>
     startTransition(async () => {
-      const result = await addToShoppingList(missing.map(toShoppingItem), "recipe");
+      const result = await attempt(() =>
+        addToShoppingList(missing.map(toShoppingItem), "recipe")
+      );
       if (!result.ok) {
         toast(result.error, { tone: "error" });
         return;

@@ -59,6 +59,13 @@ export function useQuantities(items: Item[]) {
     timers.current.set(id, setTimeout(() => save(id, quantity), SETTLE_MS));
   };
 
+  /** Forget an unsaved change, for an item that has just been deleted. */
+  const drop = (id: string) => {
+    clearTimeout(timers.current.get(id));
+    latest.current.delete(id);
+    setDrafts((current) => omit(current, id));
+  };
+
   const shown = items.map((item) => {
     const draft = drafts[item.id];
     if (!draft) return item;
@@ -67,5 +74,5 @@ export function useQuantities(items: Item[]) {
     return { ...item, quantity, full_quantity: Math.max(item.full_quantity ?? 0, quantity) };
   });
 
-  return { items: shown, setQuantity };
+  return { items: shown, setQuantity, drop };
 }

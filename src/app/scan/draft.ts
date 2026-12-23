@@ -21,9 +21,12 @@ const read = (householdId: string) => {
   }
 };
 
+export const hasContent = (rows: Row[]) =>
+  rows.some((row) => !row.removed && (row.name || row.price));
+
 export function saveDraft(householdId: string, draft: Draft | null) {
   try {
-    if (draft?.rows.some((row) => !row.removed && (row.name || row.price))) {
+    if (draft && hasContent(draft.rows)) {
       sessionStorage.setItem(keyFor(householdId), JSON.stringify(draft));
     } else {
       sessionStorage.removeItem(keyFor(householdId));

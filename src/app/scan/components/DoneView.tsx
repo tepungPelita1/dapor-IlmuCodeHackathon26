@@ -10,7 +10,7 @@ const MAX_PICTURES = 4;
 
 export default function DoneView({
   title,
-  saved: { names, total },
+  saved: { names, total, earlier },
   onAgain,
 }: {
   title: string;
@@ -38,8 +38,9 @@ export default function DoneView({
         {title}
       </h1>
       <p className="mt-2 text-[17px] leading-6 text-ink-2">
-        {names.length} barang dah tersusun atas rak
-        {total > 0 ? `, jumlah ${formatRM(total)}` : ""}.
+        {earlier
+          ? "Rupanya dah tersimpan pada cubaan tadi, jadi tak ditambah lagi. Kalau ada yang diubah selepas itu, betulkan di rak."
+          : `${names.length} barang dah tersusun atas rak${total > 0 ? `, jumlah ${formatRM(total)}` : ""}.`}
       </p>
 
       <Link href="/" className={buttonClass("primary", "lg", "mt-8 w-full")}>

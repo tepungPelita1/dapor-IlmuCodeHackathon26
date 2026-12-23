@@ -13,12 +13,29 @@ export function formatQty(quantity: number, unit: string | null): string {
   return unit ? `${q} ${unit}` : q;
 }
 
+const FRACTIONS: Record<string, number> = {
+  "½": 1 / 2, "¼": 1 / 4, "¾": 3 / 4, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": 1 / 8,
+};
+
+/** Plain decimals: "1 1/2" and "1½" → "1.5", "½" → "0.5", "1,000" → "1000". */
+export function plainNumbers(text: string): string {
+  const decimal = (n: number) => String(Math.round(n * 1000) / 1000);
+  return text
+    .replace(/(?<![\d.,])[1-9]\d{0,2}(?:,\d{3})+(?![\d,])/g, (m) => m.replaceAll(",", ""))
+    .replace(/(?:(?<![\d.,/])(\d+)\s*)?([½¼¾⅓⅔⅛])/g, (_, whole, part) =>
+      decimal(Number(whole ?? 0) + FRACTIONS[part])
+    )
+    .replace(/(?<![\d.,/])(\d+)\s+(\d+)\/([1-9]\d*)(?![\d/])/g, (_, whole, a, b) =>
+      decimal(Number(whole) + Number(a) / Number(b))
+    );
+}
+
 /** "500 g" → {500, "g"}; ranges use the upper bound; free text → 1. */
 export function parseQuantity(text: string): {
   quantity: number;
   unit: string | null;
 } {
-  const m = text
+  const m = plainNumbers(text)
     .trim()
     .match(/^(\d+(?:[.,]\d+)?)(?:\s*(\/|-|–)\s*(\d+(?:[.,]\d+)?))?\s*(.*)$/);
   if (!m) return { quantity: 1, unit: null };

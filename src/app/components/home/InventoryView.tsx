@@ -28,7 +28,7 @@ export default function InventoryView({
   /** Normalized names of unbought shopping list items. */
   listNames: string[];
 }) {
-  const { items, setQuantity } = useQuantities(savedItems);
+  const { items, setQuantity, drop } = useQuantities(savedItems);
   const { query, setQuery, category, shown, clear } = useInventoryFilter(items);
   const [openId, setOpenId] = useState<string | null>(null);
   useRefreshOnReturn();
@@ -130,6 +130,10 @@ export default function InventoryView({
             item={open}
             inList={inList(open)}
             onQuantity={(quantity) => setQuantity(open.id, quantity)}
+            onDeleted={() => {
+              drop(open.id);
+              setOpenId(null);
+            }}
             onClose={() => setOpenId(null)}
           />
         ) : null}

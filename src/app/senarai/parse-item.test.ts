@@ -11,6 +11,8 @@ const CASES: [string, string, number, string | null][] = [
   ["ayam x2", "ayam", 2, null],
   ["10 telur", "telur", 10, null],
   ["1/2 kg udang", "udang", 0.5, "kg"],
+  ["1 1/2 kg udang", "udang", 1.5, "kg"],
+  ["udang ½ kg", "udang", 0.5, "kg"],
   ["1,5 kg ikan kembung", "ikan kembung", 1.5, "kg"],
   ["susu 1l", "susu", 1, "liter"],
   ["susu 1 liter segar", "susu segar", 1, "liter"],

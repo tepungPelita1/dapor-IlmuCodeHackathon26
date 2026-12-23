@@ -1,7 +1,7 @@
 // Pure recipe logic: reading the model's reply and comparing a recipe with
 // the kitchen. Relative .ts imports so `npm test` can load it directly.
 import { categorize, foodArt, sameFood, type CategorySlug } from "./food-art.ts";
-import { parseQuantity } from "./format.ts";
+import { parseQuantity, plainNumbers } from "./format.ts";
 import type { RecipeIngredient, RecipeSuggestion } from "./types.ts";
 
 type Json = Record<string, unknown>;
@@ -85,6 +85,17 @@ function wholeNumber(value: unknown, max: number): number | null {
   return n >= 1 && n <= max ? n : null;
 }
 
+/** Like wholeNumber, but "1 jam 30 minit" is 90. */
+function cookingMinutes(value: unknown): number | null {
+  const text = plainNumbers(clean(value, 40).toLowerCase());
+  const hours = text.match(/(\d+(?:[.,]\d+)?|setengah|separuh)\s*(?:jam|hours?|hrs?|h)\b/);
+  if (!hours) return wholeNumber(value, 600);
+  const count = Number(hours[1].replace(",", "."));
+  const rest = text.slice(hours.index! + hours[0].length);
+  const extra = /setengah|separuh/.test(rest) ? 30 : Number(rest.match(/\d+/)?.[0] ?? 0);
+  return wholeNumber((Number.isNaN(count) ? 0.5 : count) * 60 + extra, 600);
+}
+
 /**
  * Strict: a recipe missing its title, time, servings, ingredients or steps
  * is rejected, never padded with made-up values. Also used on recipes read
@@ -93,7 +104,7 @@ function wholeNumber(value: unknown, max: number): number | null {
 export function normalizeRecipe(raw: unknown): RecipeSuggestion | null {
   if (!isObject(raw)) return null;
   const title = clean(raw.title, 100);
-  const minutes = wholeNumber(raw.minutes, 600);
+  const minutes = cookingMinutes(raw.minutes);
   const servings = wholeNumber(raw.servings, 50);
 
   const seen = new Set<string>();
